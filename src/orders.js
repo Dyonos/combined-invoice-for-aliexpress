@@ -280,6 +280,7 @@
           </div>
         </details>
         <div class="${esc(statusClass)}" role="status">${statusHtml}</div>
+        <a class="alifa-feedback" href="${ISSUES_URL}" target="_blank" rel="noopener" title="${esc(I.t('feedbackTitle'))}">${esc(I.t('feedback'))}</a>
       </div>`;
     if (collapsed) panel.classList.add('alifa-collapsed');
     document.body.appendChild(panel);

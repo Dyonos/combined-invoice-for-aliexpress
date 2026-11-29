@@ -203,6 +203,8 @@
 #alifa-panel .alifa-setup { display: block; color: #c4320a; font-size: 12px; font-weight: 600; }
 #alifa-panel .alifa-setup[hidden] { display: none; }
 #alifa-panel .alifa-report { color: inherit; font-weight: 600; text-decoration: underline; white-space: nowrap; }
+#alifa-panel .alifa-feedback { justify-self: end; color: #888; font-size: 12px; font-weight: 400; text-decoration: underline; }
+#alifa-panel .alifa-feedback:hover { color: #333; }
 
 /* several payments at once */
 #alifa-panel .alifa-batch { padding-top: 8px; border-top: 1px solid #eee; }

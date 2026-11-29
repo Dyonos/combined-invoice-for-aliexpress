@@ -290,6 +290,8 @@
     'inv.rate': 'Did this extension save you some work? A rating in the Chrome Web Store helps others find it.',
     'inv.rateLink': 'Rate it',
     'inv.rateNo': 'No, thanks',
+    'feedback': 'Problem or idea?',
+    'feedbackTitle': 'Problem reports and ideas on GitHub (a GitHub account is needed)',
   };
 
   S.sk = {
@@ -549,6 +551,8 @@
     'inv.rate': 'Ušetril ti doplnok prácu? Hodnotenie v Chrome Web Store pomôže, aby ho našli aj ďalší.',
     'inv.rateLink': 'Ohodnotiť',
     'inv.rateNo': 'Nie, ďakujem',
+    'feedback': 'Problém alebo nápad?',
+    'feedbackTitle': 'Hlásenia problémov a nápady na GitHube (treba účet na GitHube)',
   };
 
   S.cs = {
@@ -808,6 +812,8 @@
     'inv.rate': 'Ušetřil vám doplněk práci? Hodnocení v Chrome Web Store pomůže, aby ho našli i další.',
     'inv.rateLink': 'Ohodnotit',
     'inv.rateNo': 'Ne, děkuji',
+    'feedback': 'Problém nebo nápad?',
+    'feedbackTitle': 'Hlášení problémů a nápady na GitHubu (je potřeba účet na GitHubu)',
   };
 
   S.hu = {
@@ -1067,6 +1073,8 @@
     'inv.rate': 'Megspórolt neked ez a bővítmény egy kis munkát? Egy értékelés a Chrome Web Store-ban segít, hogy mások is megtalálják.',
     'inv.rateLink': 'Értékelés',
     'inv.rateNo': 'Nem, köszönöm',
+    'feedback': 'Hiba vagy ötlet?',
+    'feedbackTitle': 'Hibajelentések és ötletek a GitHubon (GitHub-fiók szükséges)',
   };
 
   S.pl = {
@@ -1326,6 +1334,8 @@
     'inv.rate': 'Czy to rozszerzenie zaoszczędziło ci trochę pracy? Ocena w Chrome Web Store pomaga innym je znaleźć.',
     'inv.rateLink': 'Oceń',
     'inv.rateNo': 'Nie, dziękuję',
+    'feedback': 'Problem lub pomysł?',
+    'feedbackTitle': 'Zgłoszenia problemów i pomysły na GitHubie (potrzebne konto GitHub)',
   };
 
   S.de = {
@@ -1585,6 +1595,8 @@
     'inv.rate': 'Hat Ihnen diese Erweiterung etwas Arbeit erspart? Eine Bewertung im Chrome Web Store hilft anderen, sie zu finden.',
     'inv.rateLink': 'Bewerten',
     'inv.rateNo': 'Nein, danke',
+    'feedback': 'Problem oder Idee?',
+    'feedbackTitle': 'Fehlermeldungen und Ideen auf GitHub (ein GitHub-Konto ist nötig)',
   };
 
   S.es = {
@@ -1844,6 +1856,8 @@
     'inv.rate': '¿Te ha ahorrado algo de trabajo esta extensión? Una valoración en Chrome Web Store ayuda a que otros la encuentren.',
     'inv.rateLink': 'Valorar',
     'inv.rateNo': 'No, gracias',
+    'feedback': '¿Un problema o una idea?',
+    'feedbackTitle': 'Problemas e ideas en GitHub (se necesita una cuenta de GitHub)',
   };
 
   S.fr = {
@@ -2103,6 +2117,8 @@
     'inv.rate': 'Cette extension vous a-t-elle épargné un peu de travail ? Une évaluation sur le Chrome Web Store aide d’autres personnes à la trouver.',
     'inv.rateLink': 'Évaluer',
     'inv.rateNo': 'Non, merci',
+    'feedback': 'Un problème ou une idée ?',
+    'feedbackTitle': 'Signalements de problèmes et idées sur GitHub (un compte GitHub est nécessaire)',
   };
 
   S.pt = {
@@ -2362,6 +2378,8 @@
     'inv.rate': 'Esta extensão poupou-lhe algum trabalho? Uma avaliação na Chrome Web Store ajuda outras pessoas a encontrá-la.',
     'inv.rateLink': 'Avaliar',
     'inv.rateNo': 'Não, obrigado',
+    'feedback': 'Problema ou ideia?',
+    'feedbackTitle': 'Problemas e ideias no GitHub (é necessária uma conta GitHub)',
   };
 
   S.ru = {
@@ -2621,6 +2639,8 @@
     'inv.rate': 'Это расширение избавило вас от лишней работы? Оценка в Chrome Web Store помогает другим найти его.',
     'inv.rateLink': 'Оценить',
     'inv.rateNo': 'Нет, спасибо',
+    'feedback': 'Проблема или идея?',
+    'feedbackTitle': 'Сообщения о проблемах и идеи на GitHub (нужна учётная запись GitHub)',
   };
 
   S.ro = {
@@ -2880,6 +2900,8 @@
     'inv.rate': 'V-a scutit această extensie de ceva muncă? O evaluare în Chrome Web Store îi ajută și pe alții să o găsească.',
     'inv.rateLink': 'Evaluați',
     'inv.rateNo': 'Nu, mulțumesc',
+    'feedback': 'O problemă sau o idee?',
+    'feedbackTitle': 'Raportări de probleme și idei pe GitHub (este nevoie de un cont GitHub)',
   };
 
   S.it = {
@@ -3139,6 +3161,8 @@
     'inv.rate': 'Questa estensione ti ha fatto risparmiare un po’ di lavoro? Una valutazione sul Chrome Web Store aiuta altre persone a trovarla.',
     'inv.rateLink': 'Valutala',
     'inv.rateNo': 'No, grazie',
+    'feedback': 'Un problema o un’idea?',
+    'feedbackTitle': 'Segnalazioni di problemi e idee su GitHub (serve un account GitHub)',
   };
 
   S.nl = {
@@ -3398,6 +3422,8 @@
     'inv.rate': 'Heeft deze extensie je wat werk uit handen genomen? Een beoordeling in de Chrome Web Store helpt anderen de extensie te vinden.',
     'inv.rateLink': 'Beoordelen',
     'inv.rateNo': 'Nee, bedankt',
+    'feedback': 'Probleem of idee?',
+    'feedbackTitle': 'Problemen en ideeën op GitHub (een GitHub-account is nodig)',
   };
 
   S.tr = {
@@ -3657,6 +3683,8 @@
     'inv.rate': 'Bu uzantı işinizi kolaylaştırdı mı? Chrome Web Store’da vereceğiniz bir puan, başkalarının da uzantıyı bulmasına yardımcı olur.',
     'inv.rateLink': 'Puan ver',
     'inv.rateNo': 'Hayır, teşekkürler',
+    'feedback': 'Sorun veya öneri?',
+    'feedbackTitle': 'GitHub’da sorun bildirimleri ve öneriler (GitHub hesabı gerekir)',
   };
 
   S.uk = {
@@ -3916,6 +3944,8 @@
     'inv.rate': 'Чи полегшило вам це розширення роботу? Оцінка в Chrome Web Store допомагає іншим знайти його.',
     'inv.rateLink': 'Оцінити',
     'inv.rateNo': 'Ні, дякую',
+    'feedback': 'Проблема чи ідея?',
+    'feedbackTitle': 'Повідомлення про проблеми та ідеї на GitHub (потрібен обліковий запис GitHub)',
   };
 
   S.ja = {
@@ -4175,6 +4205,8 @@
     'inv.rate': 'この拡張機能で手間が省けましたか？Chrome Web Storeで評価していただけると、ほかの方も見つけやすくなります。',
     'inv.rateLink': '評価する',
     'inv.rateNo': 'いいえ、結構です',
+    'feedback': '不具合・ご要望',
+    'feedbackTitle': 'GitHubで不具合の報告やご要望を受け付けています（GitHubアカウントが必要です）',
   };
 
   S.ko = {
@@ -4434,6 +4466,8 @@
     'inv.rate': '이 확장 프로그램이 수고를 덜어 드렸나요? Chrome Web Store에 평점을 남겨 주시면 다른 분들이 찾는 데 도움이 됩니다.',
     'inv.rateLink': '평가하기',
     'inv.rateNo': '아니요, 괜찮습니다',
+    'feedback': '문제 신고 · 제안',
+    'feedbackTitle': 'GitHub에서 문제 신고와 제안을 받습니다 (GitHub 계정이 필요합니다)',
   };
 
   // ---------------------------------------------------------------- API

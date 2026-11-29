@@ -2,6 +2,10 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.21.0 - 2026-11-29
+
+- "Problem or idea?" link at the bottom of the panel on AliExpress and of the settings page, to the issues of the project on GitHub. Until now such a link was shown only next to technical errors.
+
 ## 1.20.0 - 2026-11-29
 
 - More currencies: amounts in the currency of the AliExpress account are recognised by their sign (for example ₪, ₺, ₽, ₴, ₹, ₩, ¥, C$, A$, R$) or by their ISO code next to the amount (for example ILS 12.30). Until now, many of these currencies showed as euros, and Canadian, Australian and other dollars as US dollars.
