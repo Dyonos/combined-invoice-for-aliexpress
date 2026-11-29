@@ -2,6 +2,11 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.20.0 - 2026-11-29
+
+- More currencies: amounts in the currency of the AliExpress account are recognised by their sign (for example ₪, ₺, ₽, ₴, ₹, ₩, ¥, C$, A$, R$) or by their ISO code next to the amount (for example ILS 12.30). Until now, many of these currencies showed as euros, and Canadian, Australian and other dollars as US dollars.
+- When a receipt shows only "$" or "¥", the currency of the payment on the receipt decides.
+
 ## 1.19.0 - 2026-11-25
 
 - New short description in Chrome and the Chrome Web Store, in all 17 languages. It starts with the words people search for, such as "AliExpress invoice".

@@ -252,3 +252,42 @@ test('parsePayments: payments pasted from a bank statement', () => {
   ]);
   assert.equal(p[1].currency, 'EUR');
 });
+
+test('parseMoney: other currencies by sign or by ISO code next to the amount', () => {
+  const cases = [
+    ['₪ 123.45', 12345, 'ILS'],
+    ['ILS 123.45', 12345, 'ILS'],
+    ['12,30 TRY', 1230, 'TRY'],
+    ['₺12,30', 1230, 'TRY'],
+    ['C$ 12.34', 1234, 'CAD'],
+    ['CA$12.34', 1234, 'CAD'],
+    ['A$ 12.34', 1234, 'AUD'],
+    ['R$ 10,50', 1050, 'BRL'],
+    ['MXN$ 1,234.56', 123456, 'MXN'],
+    ['US$12.30', 1230, 'USD'],
+    ['$12.30', 1230, 'USD'],
+    ['¥1,234', 123400, 'JPY'],
+    ['₩12,000', 1200000, 'KRW'],
+    ['1 234,56 руб.', 123456, 'RUB'],
+    ['₴ 99,90', 9990, 'UAH'],
+    ['PAYMENT 12.30', 1230, null],
+    ['TOTAL: 12.30', 1230, null],
+  ];
+  for (const [input, cents, currency] of cases) assert.deepEqual(A.parseMoney(input), { cents, currency }, input);
+});
+
+test('receipt with a bare "$": the ISO code of the payment decides when it is the same amount', () => {
+  const dollars = (r) => JSON.parse(JSON.stringify(r, (k, v) =>
+    (typeof v === 'string' && v.startsWith('€ ') ? '$' + v.slice(2).replace(',', '.') : v)));
+  const mx = dollars(F.payment3770[0]);
+  mx.paymentInfo.paymentAmountStr = 'MXN 12.29';
+  const o = A.normalizeReceipt(mx);
+  assert.equal(o.currency, 'MXN');
+  assert.equal(o.totalCents, 1229);
+  const other = dollars(F.payment3770[0]);
+  other.paymentInfo.paymentAmountStr = 'EUR 11.80';
+  assert.equal(A.normalizeReceipt(other).currency, 'USD');
+  const ils = JSON.parse(JSON.stringify(F.payment3770[0]).replace(/€ /g, '₪ '));
+  ils.paymentInfo.paymentAmountStr = 'ILS 12.29';
+  assert.equal(A.normalizeReceipt(ils).currency, 'ILS');
+});

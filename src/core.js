@@ -15,10 +15,22 @@
 
   // ---------------------------------------------------------------- money
 
+  // Currency signs, the longer ones first ("US $" before "S$" and "$", "CA$" before "A$"). Signs of several
+  // currencies ("kr", "R", "TL") are left out: the ISO code of the payment on the receipt decides then.
   const CURRENCY_SYMBOLS = [
-    ['US $', 'USD'], ['US$', 'USD'], ['€', 'EUR'], ['£', 'GBP'], ['zł', 'PLN'],
-    ['Kč', 'CZK'], ['Ft', 'HUF'], ['CHF', 'CHF'], ['lei', 'RON'], ['Lei', 'RON'], ['$', 'USD'],
+    ['US $', 'USD'], ['US$', 'USD'], ['CA $', 'CAD'], ['CA$', 'CAD'], ['C$', 'CAD'], ['AU $', 'AUD'], ['AU$', 'AUD'],
+    ['A$', 'AUD'], ['NZ$', 'NZD'], ['HK$', 'HKD'], ['NT$', 'TWD'], ['MX$', 'MXN'], ['R$', 'BRL'], ['S$', 'SGD'],
+    ['CN¥', 'CNY'], ['JP¥', 'JPY'], ['€', 'EUR'], ['£', 'GBP'], ['₪', 'ILS'], ['₺', 'TRY'], ['₽', 'RUB'], ['₴', 'UAH'],
+    ['₸', 'KZT'], ['₹', 'INR'], ['₩', 'KRW'], ['₫', 'VND'], ['฿', 'THB'], ['₱', 'PHP'], ['₦', 'NGN'], ['₾', 'GEL'],
+    ['₼', 'AZN'], ['zł', 'PLN'], ['Kč', 'CZK'], ['Ft', 'HUF'], ['CHF', 'CHF'], ['lei', 'RON'], ['Lei', 'RON'],
+    ['руб', 'RUB'], ['грн', 'UAH'], ['лв', 'BGN'], ['円', 'JPY'], ['¥', 'JPY'], ['$', 'USD'],
   ];
+  // ISO codes of the currencies AliExpress shows prices in, and a few more, right before or after an amount
+  // ("ILS 12.30", "12,30 TRY", "MXN$ 1,234.56")
+  const CURRENCY_ISO = new Set(('EUR USD GBP PLN CZK HUF CHF RON BGN SEK DKK NOK ISK ILS TRY RUB UAH BYN KZT UZS GEL ' +
+    'AMD AZN MDL RSD MKD BAM ALL JPY KRW CNY HKD TWD SGD MYR THB IDR PHP VND INR PKR LKR BDT AUD NZD CAD MXN BRL ARS ' +
+    'CLP COP PEN UYU SAR AED QAR KWD BHD OMR JOD EGP MAD TND DZD NGN ZAR KES GHS').split(' '));
+  // anywhere in the text, also in a line of a bank statement ("2026-08-18;-37.70 EUR")
   const CURRENCY_CODES = /\b(EUR|USD|GBP|PLN|CZK|HUF|CHF|RON|BGN|SEK|DKK|NOK)\b/;
 
   /** "€ 33,30" | "-€ 1,99" | "EUR 34.53" | "1 234,56 €" | 12.3 -> { cents, currency } or null */
@@ -50,8 +62,11 @@
     if (!/^\d+$/.test(intPart)) return null;
     const cents = Number(intPart) * 100 + Number((frac + '00').slice(0, 2));
     let currency = null;
+    const near = (s.slice(0, m.index).match(/(?:^|[^A-Za-z])([A-Z]{3})[\s$-]*$/) ||
+      s.slice(m.index + m[0].length).match(/^\s*([A-Z]{3})(?![A-Za-z])/) || [])[1];
     const code = s.match(CURRENCY_CODES);
-    if (code) currency = code[1];
+    if (near && CURRENCY_ISO.has(near)) currency = near;
+    else if (code) currency = code[1];
     else {
       for (const [sym, cur] of CURRENCY_SYMBOLS) {
         if (s.includes(sym)) { currency = cur; break; }
@@ -216,8 +231,11 @@
 
     const total = parseMoney(r.orderTotal);
     const itemsTotal = parseMoney(r.itemsTotal);
-    const currency = (total && total.currency) || (itemsTotal && itemsTotal.currency) ||
-      ((parseMoney(r.paymentInfo && r.paymentInfo.paymentAmountStr) || {}).currency) || 'EUR';
+    const payment = parseMoney(r.paymentInfo && r.paymentInfo.paymentAmountStr);
+    let currency = (total && total.currency) || (itemsTotal && itemsTotal.currency) || (payment && payment.currency) || 'EUR';
+    // a bare "$" or "¥" is the sign of several currencies: the ISO code of the payment decides when it is the same amount
+    if (total && payment && payment.currency && payment.cents === total.cents &&
+      /^[$¥]$/.test(String(r.orderTotal).replace(/[\d.,'\s\u2212-]/g, ''))) currency = payment.currency;
 
     const items = (Array.isArray(r.subOrders) ? r.subOrders : []).map((s) => {
       const unit = parseMoney(s.amount);
