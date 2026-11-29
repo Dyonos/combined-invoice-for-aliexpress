@@ -1,6 +1,6 @@
 # Privacy policy - Combined Invoice for AliExpress
 
-Last updated: 23 November 2026
+Last updated: 29 November 2026
 
 Combined Invoice for AliExpress ("the extension") is a browser extension that combines AliExpress orders paid with one bank payment into one invoice. This policy explains which data it uses and where the data stays.
 
@@ -13,7 +13,7 @@ Combined Invoice for AliExpress ("the extension") is a browser extension that co
 
 All data stays in your browser:
 
-- settings, recently created invoices and the number of printed invoices (for a one-time request to rate the extension) in the extension's local storage (`chrome.storage.local`),
+- settings, recently created invoices and the number of printed invoices (for a one-time request to rate the extension) in the extension's local storage in the browser,
 - the current order selection in the session storage of the AliExpress tab.
 
 Product images, if you switch them on for the invoice, are loaded from the AliExpress image servers, the same way the AliExpress website loads them.
@@ -31,7 +31,7 @@ Product images, if you switch them on for the invoice, are loaded from the AliEx
 
 ## Deleting your data
 
-Removing the extension in `chrome://extensions` deletes all data it stored. On the extension's settings page you can also restore the default settings at any time.
+Removing the extension from the browser deletes all data it stored. On the extension's settings page you can also restore the default settings at any time.
 
 ## Contact
 

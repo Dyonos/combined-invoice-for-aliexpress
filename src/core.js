@@ -588,6 +588,21 @@
     return null;
   }
 
+  // ---------------------------------------------------------------- store
+
+  // The store an installation comes from, known by the update URL that the store writes into the manifest. A copy
+  // loaded unpacked has no update URL.
+  const STORES = [
+    { store: 'chrome', updates: /^https?:\/\/clients2\.google\.com\//, url: (id) => `https://chromewebstore.google.com/detail/${id}/reviews` },
+    { store: 'edge', updates: /^https?:\/\/edge\.microsoft\.com\//, url: (id) => `https://microsoftedge.microsoft.com/addons/detail/${id}` },
+  ];
+
+  /** update_url of the manifest + extension id -> { store: 'chrome'|'edge', url of its page for a rating } or null */
+  function ratingStore(updateUrl, id) {
+    const s = STORES.find((x) => x.updates.test(String(updateUrl || '')));
+    return s && /^[a-p]{32}$/.test(String(id || '')) ? { store: s.store, url: s.url(id) } : null;
+  }
+
   return {
     parseMoney,
     formatMoney,
@@ -604,6 +619,7 @@
     subsetSums,
     findOrdersForAmount,
     parsePayments,
+    ratingStore,
     CHARGE_FIELDS,
   };
 });

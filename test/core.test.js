@@ -291,3 +291,14 @@ test('receipt with a bare "$": the ISO code of the payment decides when it is th
   ils.paymentInfo.paymentAmountStr = 'ILS 12.29';
   assert.equal(A.normalizeReceipt(ils).currency, 'ILS');
 });
+
+test('ratingStore: the store by the update URL in the manifest', () => {
+  const id = 'ajnecbhkoohhidmgjphfdgeahjhmhfab';
+  assert.deepEqual(A.ratingStore('https://clients2.google.com/service/update2/crx', id),
+    { store: 'chrome', url: `https://chromewebstore.google.com/detail/${id}/reviews` });
+  assert.deepEqual(A.ratingStore('https://edge.microsoft.com/extensionwebstorebase/v1/crx', id),
+    { store: 'edge', url: `https://microsoftedge.microsoft.com/addons/detail/${id}` });
+  assert.equal(A.ratingStore(undefined, id), null); // loaded unpacked
+  assert.equal(A.ratingStore('https://example.com/updates.xml', id), null);
+  assert.equal(A.ratingStore('https://clients2.google.com/service/update2/crx', ''), null);
+});

@@ -2,6 +2,11 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.21.1 - 2026-11-29
+
+- The one-time request for a rating after the third printed invoice points to the store the extension was installed from: the Chrome Web Store or Microsoft Edge Add-ons. Installations from anywhere else do not ask.
+- The privacy policy names no particular browser.
+
 ## 1.21.0 - 2026-11-29
 
 - "Problem or idea?" link at the bottom of the panel on AliExpress and of the settings page, to the issues of the project on GitHub. Until now such a link was shown only next to technical errors.

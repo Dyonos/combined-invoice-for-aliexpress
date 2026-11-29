@@ -246,12 +246,13 @@
     else window.open('options.html', '_blank');
   });
 
-  // An installation from the Chrome Web Store asks once, from the third printed invoice on, for a rating there.
-  // Only a count in the browser, nothing is sent anywhere; "Rate it" or "No, thanks" ends the request for good.
-  // A copy loaded unpacked (no update_url) never asks.
+  // An installation from the Chrome Web Store or from Microsoft Edge Add-ons asks once, from the third printed invoice
+  // on, for a rating in that store. Only a count in the browser, nothing is sent anywhere; "Rate it" or "No, thanks"
+  // ends the request for good. A copy loaded unpacked (no update_url) or installed from elsewhere never asks.
   const RATE_KEY = 'alifa.rate';
   const RATE_AFTER = 3;
-  const fromStore = !!(hasExt && chrome.runtime && chrome.runtime.getManifest && chrome.runtime.getManifest().update_url);
+  const updateUrl = hasExt && chrome.runtime && chrome.runtime.getManifest ? chrome.runtime.getManifest().update_url : '';
+  const rateStore = hasExt ? A.ratingStore(updateUrl, chrome.runtime.id) : null;
   let rate = null;
   let printedHere = false;
   const showRate = () => { $('rate').hidden = !rate || rate.done || rate.prints < RATE_AFTER; };
@@ -262,8 +263,11 @@
     saveRate();
     showRate();
   };
-  if (fromStore) {
-    $('rateLink').href = `https://chromewebstore.google.com/detail/${chrome.runtime.id}/reviews`;
+  if (rateStore) {
+    // the text names the store; kept in data-i18n, so it stays when the interface language changes
+    $('rateText').dataset.i18n = rateStore.store === 'edge' ? 'inv.rateEdge' : 'inv.rate';
+    $('rateText').textContent = I.t($('rateText').dataset.i18n);
+    $('rateLink').href = rateStore.url;
     $('rateLink').addEventListener('click', endRate);
     $('rateNo').addEventListener('click', endRate);
     chrome.storage.local.get(RATE_KEY)
