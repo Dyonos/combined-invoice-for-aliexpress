@@ -2,6 +2,13 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.22.0 - 2026-11-29
+
+- Firefox: the extension runs in Firefox 142 or newer. `node tools/build-store.js` builds a package for Firefox Add-ons next to the package for the Chrome Web Store and Microsoft Edge Add-ons, both from the same source.
+- Firefox: the printed invoice and its PDF have no Firefox header and footer (title, address of the page, date). Firefox cannot print anything in the page margins, so its PDF has no page numbers.
+- Firefox: the hint on the invoice page names Firefox's "Save to PDF", and an installation from Firefox Add-ons asks once for a rating there.
+- Nothing changes in Chrome and Edge.
+
 ## 1.21.1 - 2026-11-29
 
 - The one-time request for a rating after the third printed invoice points to the store the extension was installed from: the Chrome Web Store or Microsoft Edge Add-ons. Installations from anywhere else do not ask.

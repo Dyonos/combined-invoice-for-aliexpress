@@ -299,4 +299,7 @@ tr.add-row td { padding-top: 1mm; padding-bottom: 1mm; border-bottom: 1px solid 
   /* several invoices on one page: each starts on a new page */
   .doc + .doc { break-before: page; }
   [contenteditable], .ed, .ed.changed { min-width: 0; background: none !important; border-bottom: 0; padding: 0; outline: none; }
+  /* Browsers without page margin content (Firefox) print the page without margins (@page from invoice.js), so they
+     have no room for their own header and footer. The margins above are then the padding of every printed sheet. */
+  .no-margin-boxes .doc { padding: 12mm 12mm 14mm; box-decoration-break: clone; }
 }

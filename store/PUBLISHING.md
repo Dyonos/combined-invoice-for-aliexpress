@@ -61,3 +61,24 @@ the store link to the README (section Install).
 4. In the Dashboard open the item, **Package > Upload new package**, then **Submit for review** again.
 
 When the look changes, regenerate the screenshots with `node tools/make-store-images.js`.
+
+# Publishing in Firefox Add-ons
+
+`node tools/build-store.js` also builds `dist/combined-invoice-for-aliexpress-<version>-firefox.zip`. It has the same
+files, only its `manifest.json` differs: an event page instead of a service worker, the add-on ID, Firefox 142 or
+newer and no data collection (`firefoxManifest()` in `tools/build-store.js`). The add-on ID must never change.
+
+1. Sign in at https://addons.mozilla.org/developers/ with a Mozilla account and click **Submit a New Add-on**.
+2. Distribution **On this site**, upload the Firefox ZIP, platform **Firefox** only (the panel is made for the
+   AliExpress website on a computer).
+3. Source code: **No**. The package is the source as it is, nothing is minified, bundled or generated.
+4. Describe Add-on: the name and the summary come from `_locales`. The description is in `store/listing.md`, without
+   the words about page numbers (Firefox prints none). Categories **Shopping** and **Download Management**, support
+   website https://github.com/Dyonos/combined-invoice-for-aliexpress/issues, license **MIT**. The extension sends no
+   data, so a privacy policy is optional; the text of `PRIVACY.md` fits.
+5. Notes for Reviewers: the extension works only on the "My orders" page of a signed-in AliExpress account and reads
+   the order receipts through the page's own request library, so there is no test account to share.
+6. After the submission add the icon `store/icon-store-128.png` and the screenshots `store/screenshots/*.png` under
+   **Edit Product Page**.
+
+New version: open the add-on in the Developer Hub, **Upload New Version** with the new Firefox ZIP.

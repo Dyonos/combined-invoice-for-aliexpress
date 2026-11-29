@@ -12,6 +12,13 @@
   const E = globalThis.AliFaExport;
   const $ = (id) => document.getElementById(id);
   const hasExt = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
+  // Firefox: its print dialog names the PDF printer differently, and a copy from its store is known by the
+  // installation type (rating request below)
+  const FIREFOX = location.protocol === 'moz-extension:';
+  // Page margin content (@bottom-right and the like, Chrome 131+): the page numbers, and the browser then prints no
+  // header and footer of its own. Firefox has none, so its invoice is printed without page margins (see invoice.css).
+  const MARGIN_BOXES = typeof CSSMarginRule !== 'undefined';
+  document.documentElement.classList.toggle('no-margin-boxes', !MARGIN_BOXES);
 
   function esc(s) {
     return String(s === null || s === undefined ? '' : s)
@@ -149,7 +156,7 @@
 
   /** What can be done on the invoice; in the allocated view where quantities and prices are changed. */
   function updateHint() {
-    const text = [I.t(multi ? 'inv.hintMulti' : 'inv.hint')];
+    const text = [I.t(multi ? 'inv.hintMulti' : 'inv.hint', { pdf: I.t(FIREFOX ? 'inv.savePdfFirefox' : 'inv.savePdf') })];
     if (ui.mode === 'allocated' && ui.docType !== 'credit') text.push(I.t('inv.hintAllocated'));
     $('hint').textContent = text.join(' ');
   }
@@ -246,13 +253,14 @@
     else window.open('options.html', '_blank');
   });
 
-  // An installation from the Chrome Web Store or from Microsoft Edge Add-ons asks once, from the third printed invoice
-  // on, for a rating in that store. Only a count in the browser, nothing is sent anywhere; "Rate it" or "No, thanks"
-  // ends the request for good. A copy loaded unpacked (no update_url) or installed from elsewhere never asks.
+  // An installation from the Chrome Web Store, Microsoft Edge Add-ons or Firefox Add-ons asks once, from the third
+  // printed invoice on, for a rating in that store. Only a count in the browser, nothing is sent anywhere; "Rate it" or
+  // "No, thanks" ends the request for good. A copy loaded unpacked (no update_url), a temporary add-on in Firefox or
+  // one installed from elsewhere never asks.
   const RATE_KEY = 'alifa.rate';
   const RATE_AFTER = 3;
+  const RATE_TEXT = { chrome: 'inv.rate', edge: 'inv.rateEdge', firefox: 'inv.rateFirefox' };
   const updateUrl = hasExt && chrome.runtime && chrome.runtime.getManifest ? chrome.runtime.getManifest().update_url : '';
-  const rateStore = hasExt ? A.ratingStore(updateUrl, chrome.runtime.id) : null;
   let rate = null;
   let printedHere = false;
   const showRate = () => { $('rate').hidden = !rate || rate.done || rate.prints < RATE_AFTER; };
@@ -263,9 +271,18 @@
     saveRate();
     showRate();
   };
-  if (rateStore) {
+  // Firefox writes no update URL into the manifest: there the installation type tells a copy from Firefox Add-ons
+  if (hasExt && FIREFOX && chrome.management && chrome.management.getSelf) {
+    chrome.management.getSelf()
+      .then((self) => setUpRate(A.ratingStore(updateUrl, chrome.runtime.id, self.installType)), () => {});
+  } else {
+    setUpRate(hasExt ? A.ratingStore(updateUrl, chrome.runtime.id) : null);
+  }
+
+  function setUpRate(rateStore) {
+    if (!rateStore) return;
     // the text names the store; kept in data-i18n, so it stays when the interface language changes
-    $('rateText').dataset.i18n = rateStore.store === 'edge' ? 'inv.rateEdge' : 'inv.rate';
+    $('rateText').dataset.i18n = RATE_TEXT[rateStore.store];
     $('rateText').textContent = I.t($('rateText').dataset.i18n);
     $('rateLink').href = rateStore.url;
     $('rateLink').addEventListener('click', endRate);
@@ -782,6 +799,12 @@
 
   /** Print footer "Page 1 of 2" in the invoice language (CSS @page margin box); each invoice is a named page. */
   function updatePageCss() {
+    // Without margin boxes (Firefox) the page has no margins, so the browser has no room for its header and footer
+    // (title, address of the page, date); the margins are the padding of each printed sheet (invoice.css)
+    if (!MARGIN_BOXES) {
+      $('pageCss').textContent = '@page { margin: 0; }';
+      return;
+    }
     if (!multi) {
       const content = T('doc.page').split('{pages}')
         .map((chunk) => chunk.split('{page}').map((s) => JSON.stringify(s)).join(' counter(page) '))
@@ -824,8 +847,9 @@
       if (!ui.date && document.activeElement !== $('docDate')) $('docDate').value = d.issueDate;
     }
     renderChecks(docs);
+    // named pages only for the footers in the page margins: without them Firefox adds an empty page at the end
     main.innerHTML = docs.map((d, i) => (multi
-      ? `<article class="doc" data-page="invoice${i + 1}" data-number="${esc(d.number)}" style="page: invoice${i + 1}">${docHtml(d)}</article>`
+      ? `<article class="doc" data-page="invoice${i + 1}" data-number="${esc(d.number)}"${MARGIN_BOXES ? ` style="page: invoice${i + 1}"` : ''}>${docHtml(d)}</article>`
       : `<article class="doc">${docHtml(d)}</article>`)).join('');
     updatePageCss();
     document.title = pageTitle(docs);

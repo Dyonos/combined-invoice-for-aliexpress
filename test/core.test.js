@@ -302,3 +302,14 @@ test('ratingStore: the store by the update URL in the manifest', () => {
   assert.equal(A.ratingStore('https://example.com/updates.xml', id), null);
   assert.equal(A.ratingStore('https://clients2.google.com/service/update2/crx', ''), null);
 });
+
+test('ratingStore: Firefox Add-ons by the add-on ID and the installation type', () => {
+  const gecko = 'combined-invoice-for-aliexpress@dyonos';
+  assert.deepEqual(A.ratingStore(undefined, gecko, 'normal'),
+    { store: 'firefox', url: `https://addons.mozilla.org/firefox/addon/${gecko}/` });
+  assert.equal(A.ratingStore(undefined, gecko, 'development'), null); // temporary add-on from about:debugging
+  assert.equal(A.ratingStore(undefined, gecko), null);
+  assert.equal(A.ratingStore(undefined, 'ajnecbhkoohhidmgjphfdgeahjhmhfab', 'normal'), null); // Chrome, no store
+  assert.equal(A.ratingStore('https://clients2.google.com/service/update2/crx', gecko, 'normal'), null);
+  assert.equal(A.ratingStore(undefined, 'bad id/with slash@x', 'normal'), null);
+});

@@ -591,15 +591,23 @@
   // ---------------------------------------------------------------- store
 
   // The store an installation comes from, known by the update URL that the store writes into the manifest. A copy
-  // loaded unpacked has no update URL.
+  // loaded unpacked has no update URL. Firefox writes none: there the add-on ID (with "@") and a normal installation
+  // mean Firefox Add-ons, a temporary add-on from about:debugging is a "development" installation.
   const STORES = [
     { store: 'chrome', updates: /^https?:\/\/clients2\.google\.com\//, url: (id) => `https://chromewebstore.google.com/detail/${id}/reviews` },
     { store: 'edge', updates: /^https?:\/\/edge\.microsoft\.com\//, url: (id) => `https://microsoftedge.microsoft.com/addons/detail/${id}` },
   ];
+  const GECKO_ID = /^[a-zA-Z0-9-._]*@[a-zA-Z0-9-._]+$/;
 
-  /** update_url of the manifest + extension id -> { store: 'chrome'|'edge', url of its page for a rating } or null */
-  function ratingStore(updateUrl, id) {
+  /**
+   * update_url of the manifest + extension id (+ installType from management.getSelf in Firefox)
+   * -> { store: 'chrome'|'edge'|'firefox', url of its page for a rating } or null
+   */
+  function ratingStore(updateUrl, id, installType) {
     const s = STORES.find((x) => x.updates.test(String(updateUrl || '')));
+    if (!s && !updateUrl && installType === 'normal' && GECKO_ID.test(String(id || ''))) {
+      return { store: 'firefox', url: `https://addons.mozilla.org/firefox/addon/${id}/` };
+    }
     return s && /^[a-p]{32}$/.test(String(id || '')) ? { store: s.store, url: s.url(id) } : null;
   }
 

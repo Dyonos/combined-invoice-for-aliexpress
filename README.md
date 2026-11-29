@@ -1,6 +1,6 @@
 # Combined Invoice for AliExpress
 
-Chrome extension that puts AliExpress orders paid with one bank payment on one invoice, with a total that matches the amount charged to your card to the cent.
+Browser extension for Chrome, Edge and Firefox that puts AliExpress orders paid with one bank payment on one invoice, with a total that matches the amount charged to your card to the cent.
 
 ![Three orders of one payment ticked on My orders](store/screenshots/1-orders-en.png)
 
@@ -30,7 +30,8 @@ One AliExpress checkout often becomes several orders from different stores, but 
 ## Install
 
 - **Chrome Web Store**: [Combined Invoice for AliExpress](https://chromewebstore.google.com/detail/combined-invoice-for-alie/ajnecbhkoohhidmgjphfdgeahjhmhfab)
-- **From source**: download this repository, open `chrome://extensions`, turn on *Developer mode*, click *Load unpacked* and select the folder. Requires Chrome 131 or newer.
+- **From source in Chrome or Edge**: download this repository, open `chrome://extensions` (in Edge `edge://extensions`), turn on *Developer mode*, click *Load unpacked* and select the folder. Requires Chrome or Edge 131 or newer.
+- **From source in Firefox**: run `node tools/build-store.js`, open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…* and select `dist/combined-invoice-for-aliexpress-<version>-firefox.zip`. Requires Firefox 142 or newer. Firefox removes a temporary add-on when it closes.
 
 ## Use
 
@@ -46,7 +47,7 @@ The version shown in the panel header tells you which version is loaded.
 ```
 npm test                          # unit tests (totals, receipts, translations, settings, export)
 npm run check                     # files and commits: no personal data or e-mail addresses
-node tools/build-store.js         # Chrome Web Store package -> dist/*.zip
+node tools/build-store.js         # store packages for Chrome and Edge, and for Firefox -> dist/*.zip
 node tools/make-store-images.js   # store screenshots with demo data (needs Chrome)
 npm run icons                     # icons
 npm run locales                   # _locales (name and description for Chrome)
@@ -61,7 +62,7 @@ npm run locales                   # _locales (name and description for Chrome)
 - `src/documents.js`, `src/export.js` - the invoices of the invoice page and their CSV and ISDOC export (run in Node too)
 - `src/options.*`, `src/settings.js` - settings, backup and restore
 - `src/i18n.js` - translations; `test/i18n.test.js` checks that no language misses a text
-- `store/` - Chrome Web Store listing texts, privacy answers, screenshots and the publishing guide
+- `store/` - store listing texts, privacy answers, screenshots and the publishing guide (Chrome Web Store, Firefox Add-ons)
 
 The extension depends on AliExpress's internal receipt API (`mtop.global.finance.taxation.invoice.queryOrderReceiptInfo`). If AliExpress changes it, the extension needs an update.
 
