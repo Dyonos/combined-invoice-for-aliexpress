@@ -7,7 +7,8 @@
   const I = globalThis.AliFaI18n;
   const S = globalThis.AliFaSettings;
   const R = globalThis.AliFaReceipts;
-  const ISSUES_URL = 'https://github.com/Dyonos/combined-invoice-for-aliexpress/issues';
+  // public feedback board: ideas, votes and problem reports without an account
+  const FEEDBACK_URL = 'https://ingrep.featurebase.app';
   // errors the user can fix (sign in, robot check) get no "Report a problem" link
   const USER_ERRORS = new Set(['login', 'captcha', 'badId']);
 
@@ -42,7 +43,7 @@
       } catch (e) {
         const updated = /Extension context invalidated/i.test(String(e && e.message));
         const report = updated || USER_ERRORS.has(e && e.code) ? ''
-          : ` <a href="${ISSUES_URL}" target="_blank" rel="noopener">${esc(I.t('st.report'))}</a>`;
+          : ` <a href="${FEEDBACK_URL}" target="_blank" rel="noopener">${esc(I.t('st.report'))}</a>`;
         status.innerHTML = esc(updated ? I.t('st.updated') : e && e.message ? e.message : e) + report;
       } finally {
         button.disabled = false;

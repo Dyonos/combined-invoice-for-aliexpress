@@ -74,7 +74,7 @@ newer and no data collection (`firefoxManifest()` in `tools/build-store.js`). Th
 3. Source code: **No**. The package is the source as it is, nothing is minified, bundled or generated.
 4. Describe Add-on: the name and the summary come from `_locales`. The description is in `store/listing.md`, without
    the words about page numbers (Firefox prints none). Categories **Shopping** and **Download Management**, support
-   website https://github.com/Dyonos/combined-invoice-for-aliexpress/issues, license **MIT**. The extension sends no
+   website https://ingrep.featurebase.app (public feedback board, no account needed), license **MIT**. The extension sends no
    data, so a privacy policy is optional; the text of `PRIVACY.md` fits.
 5. Notes for Reviewers: the extension works only on the "My orders" page of a signed-in AliExpress account and reads
    the order receipts through the page's own request library, so there is no test account to share.

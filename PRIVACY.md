@@ -1,6 +1,6 @@
 # Privacy policy - Combined Invoice for AliExpress
 
-Last updated: 29 November 2026
+Last updated: 1 December 2026
 
 Combined Invoice for AliExpress ("the extension") is a browser extension that combines AliExpress orders paid with one bank payment into one invoice. This policy explains which data it uses and where the data stays.
 
@@ -17,6 +17,8 @@ All data stays in your browser:
 - the current order selection in the session storage of the AliExpress tab.
 
 Product images, if you switch them on for the invoice, are loaded from the AliExpress image servers, the same way the AliExpress website loads them.
+
+The "Problem or idea?" link and the "Report a problem" link next to errors open a public feedback board at https://ingrep.featurebase.app, run by Featurebase. The extension sends nothing there by itself. What you write or vote for there is handled by Featurebase, and what you post is public.
 
 ## What the extension does not do
 
@@ -35,4 +37,4 @@ Removing the extension from the browser deletes all data it stored. On the exten
 
 ## Contact
 
-Questions or problems: please open an issue at https://github.com/Dyonos/combined-invoice-for-aliexpress/issues
+Questions, problems or ideas: https://ingrep.featurebase.app (no account needed), or an issue at https://github.com/Dyonos/combined-invoice-for-aliexpress/issues

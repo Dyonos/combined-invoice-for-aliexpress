@@ -2,6 +2,10 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.23.0 - 2026-12-01
+
+- "Problem or idea?" and "Report a problem" next to errors open a public feedback board (https://ingrep.featurebase.app) instead of GitHub. Anyone can post ideas and problems and vote for them there without an account, and the board shows which ideas are planned, in progress or done.
+
 ## 1.22.0 - 2026-11-29
 
 - Firefox: the extension runs in Firefox 142 or newer. `node tools/build-store.js` builds a package for Firefox Add-ons next to the package for the Chrome Web Store and Microsoft Edge Add-ons, both from the same source.

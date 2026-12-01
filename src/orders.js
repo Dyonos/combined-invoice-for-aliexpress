@@ -178,12 +178,13 @@
       : esc(err && err.message ? err.message : err);
   }
 
-  const ISSUES_URL = 'https://github.com/Dyonos/combined-invoice-for-aliexpress/issues';
+  // public feedback board: ideas, votes and problem reports without an account
+  const FEEDBACK_URL = 'https://ingrep.featurebase.app';
   // errors the user can fix (sign in, robot check, wrong order number) get no "Report a problem" link
   const USER_ERRORS = new Set(['login', 'captcha', 'badId']);
 
   function reportLink() {
-    return ` <a class="alifa-report" href="${ISSUES_URL}" target="_blank" rel="noopener">${esc(I.t('st.report'))}</a>`;
+    return ` <a class="alifa-report" href="${FEEDBACK_URL}" target="_blank" rel="noopener">${esc(I.t('st.report'))}</a>`;
   }
 
   /** "Report a problem" link for a technical error; nothing for errors the user can fix or after an update. */
@@ -280,7 +281,7 @@
           </div>
         </details>
         <div class="${esc(statusClass)}" role="status">${statusHtml}</div>
-        <a class="alifa-feedback" href="${ISSUES_URL}" target="_blank" rel="noopener" title="${esc(I.t('feedbackTitle'))}">${esc(I.t('feedback'))}</a>
+        <a class="alifa-feedback" href="${FEEDBACK_URL}" target="_blank" rel="noopener" title="${esc(I.t('feedbackTitle'))}">${esc(I.t('feedback'))}</a>
       </div>`;
     if (collapsed) panel.classList.add('alifa-collapsed');
     document.body.appendChild(panel);

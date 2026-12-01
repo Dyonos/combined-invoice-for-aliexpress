@@ -295,7 +295,7 @@
     'inv.rateLink': 'Rate it',
     'inv.rateNo': 'No, thanks',
     'feedback': 'Problem or idea?',
-    'feedbackTitle': 'Problem reports and ideas on GitHub (a GitHub account is needed)',
+    'feedbackTitle': 'Ideas, votes and problem reports, no account needed',
   };
 
   S.sk = {
@@ -560,7 +560,7 @@
     'inv.rateLink': 'Ohodnotiť',
     'inv.rateNo': 'Nie, ďakujem',
     'feedback': 'Problém alebo nápad?',
-    'feedbackTitle': 'Hlásenia problémov a nápady na GitHube (treba účet na GitHube)',
+    'feedbackTitle': 'Nápady, hlasovanie a hlásenia problémov, bez registrácie',
   };
 
   S.cs = {
@@ -825,7 +825,7 @@
     'inv.rateLink': 'Ohodnotit',
     'inv.rateNo': 'Ne, děkuji',
     'feedback': 'Problém nebo nápad?',
-    'feedbackTitle': 'Hlášení problémů a nápady na GitHubu (je potřeba účet na GitHubu)',
+    'feedbackTitle': 'Nápady, hlasování a hlášení problémů, bez registrace',
   };
 
   S.hu = {
@@ -1090,7 +1090,7 @@
     'inv.rateLink': 'Értékelés',
     'inv.rateNo': 'Nem, köszönöm',
     'feedback': 'Hiba vagy ötlet?',
-    'feedbackTitle': 'Hibajelentések és ötletek a GitHubon (GitHub-fiók szükséges)',
+    'feedbackTitle': 'Ötletek, szavazás és hibajelentések, regisztráció nélkül',
   };
 
   S.pl = {
@@ -1355,7 +1355,7 @@
     'inv.rateLink': 'Oceń',
     'inv.rateNo': 'Nie, dziękuję',
     'feedback': 'Problem lub pomysł?',
-    'feedbackTitle': 'Zgłoszenia problemów i pomysły na GitHubie (potrzebne konto GitHub)',
+    'feedbackTitle': 'Pomysły, głosowanie i zgłoszenia problemów, bez rejestracji',
   };
 
   S.de = {
@@ -1620,7 +1620,7 @@
     'inv.rateLink': 'Bewerten',
     'inv.rateNo': 'Nein, danke',
     'feedback': 'Problem oder Idee?',
-    'feedbackTitle': 'Fehlermeldungen und Ideen auf GitHub (ein GitHub-Konto ist nötig)',
+    'feedbackTitle': 'Ideen, Abstimmungen und Fehlermeldungen, ohne Konto',
   };
 
   S.es = {
@@ -1885,7 +1885,7 @@
     'inv.rateLink': 'Valorar',
     'inv.rateNo': 'No, gracias',
     'feedback': '¿Un problema o una idea?',
-    'feedbackTitle': 'Problemas e ideas en GitHub (se necesita una cuenta de GitHub)',
+    'feedbackTitle': 'Ideas, votos y avisos de problemas, sin cuenta',
   };
 
   S.fr = {
@@ -2150,7 +2150,7 @@
     'inv.rateLink': 'Évaluer',
     'inv.rateNo': 'Non, merci',
     'feedback': 'Un problème ou une idée ?',
-    'feedbackTitle': 'Signalements de problèmes et idées sur GitHub (un compte GitHub est nécessaire)',
+    'feedbackTitle': 'Idées, votes et signalements de problèmes, sans compte',
   };
 
   S.pt = {
@@ -2415,7 +2415,7 @@
     'inv.rateLink': 'Avaliar',
     'inv.rateNo': 'Não, obrigado',
     'feedback': 'Problema ou ideia?',
-    'feedbackTitle': 'Problemas e ideias no GitHub (é necessária uma conta GitHub)',
+    'feedbackTitle': 'Ideias, votos e comunicação de problemas, sem conta',
   };
 
   S.ru = {
@@ -2680,7 +2680,7 @@
     'inv.rateLink': 'Оценить',
     'inv.rateNo': 'Нет, спасибо',
     'feedback': 'Проблема или идея?',
-    'feedbackTitle': 'Сообщения о проблемах и идеи на GitHub (нужна учётная запись GitHub)',
+    'feedbackTitle': 'Идеи, голосование и сообщения о проблемах, без регистрации',
   };
 
   S.ro = {
@@ -2945,7 +2945,7 @@
     'inv.rateLink': 'Evaluați',
     'inv.rateNo': 'Nu, mulțumesc',
     'feedback': 'O problemă sau o idee?',
-    'feedbackTitle': 'Raportări de probleme și idei pe GitHub (este nevoie de un cont GitHub)',
+    'feedbackTitle': 'Idei, voturi și raportări de probleme, fără cont',
   };
 
   S.it = {
@@ -3210,7 +3210,7 @@
     'inv.rateLink': 'Valutala',
     'inv.rateNo': 'No, grazie',
     'feedback': 'Un problema o un’idea?',
-    'feedbackTitle': 'Segnalazioni di problemi e idee su GitHub (serve un account GitHub)',
+    'feedbackTitle': 'Idee, voti e segnalazioni di problemi, senza account',
   };
 
   S.nl = {
@@ -3475,7 +3475,7 @@
     'inv.rateLink': 'Beoordelen',
     'inv.rateNo': 'Nee, bedankt',
     'feedback': 'Probleem of idee?',
-    'feedbackTitle': 'Problemen en ideeën op GitHub (een GitHub-account is nodig)',
+    'feedbackTitle': 'Ideeën, stemmen en probleemmeldingen, zonder account',
   };
 
   S.tr = {
@@ -3740,7 +3740,7 @@
     'inv.rateLink': 'Puan ver',
     'inv.rateNo': 'Hayır, teşekkürler',
     'feedback': 'Sorun veya öneri?',
-    'feedbackTitle': 'GitHub’da sorun bildirimleri ve öneriler (GitHub hesabı gerekir)',
+    'feedbackTitle': 'Fikirler, oylama ve sorun bildirimleri, hesap gerekmez',
   };
 
   S.uk = {
@@ -4005,7 +4005,7 @@
     'inv.rateLink': 'Оцінити',
     'inv.rateNo': 'Ні, дякую',
     'feedback': 'Проблема чи ідея?',
-    'feedbackTitle': 'Повідомлення про проблеми та ідеї на GitHub (потрібен обліковий запис GitHub)',
+    'feedbackTitle': 'Ідеї, голосування та повідомлення про проблеми, без реєстрації',
   };
 
   S.ja = {
@@ -4270,7 +4270,7 @@
     'inv.rateLink': '評価する',
     'inv.rateNo': 'いいえ、結構です',
     'feedback': '不具合・ご要望',
-    'feedbackTitle': 'GitHubで不具合の報告やご要望を受け付けています（GitHubアカウントが必要です）',
+    'feedbackTitle': 'アイデア・投票・不具合の報告（アカウント不要）',
   };
 
   S.ko = {
@@ -4535,7 +4535,7 @@
     'inv.rateLink': '평가하기',
     'inv.rateNo': '아니요, 괜찮습니다',
     'feedback': '문제 신고 · 제안',
-    'feedbackTitle': 'GitHub에서 문제 신고와 제안을 받습니다 (GitHub 계정이 필요합니다)',
+    'feedbackTitle': '아이디어, 투표, 문제 신고 (계정 필요 없음)',
   };
 
   // ---------------------------------------------------------------- API
