@@ -8,6 +8,17 @@ const I = require('../src/i18n.js');
 // Chrome has no "pt", only pt_PT / pt_BR
 const CHROME_LOCALE = { pt: 'pt_PT' };
 
+// Name in the browser and in the stores: the product name (storeName in src/i18n.js, also used on the invoice page and
+// in the ISDOC export), or a variant with the words people search for. The store search finds whole words only:
+// "aliexpress" does not find "AliExpresshez" or "AliExpress-számla", and "rechnung" does not find "Sammelrechnung".
+// At most 45 characters in every language (Microsoft Edge Add-ons; Firefox Add-ons allows 50, the Chrome Web Store 75).
+const NAME = {
+  en: 'Combined Invoice Generator for AliExpress',
+  hu: 'AliExpress összesítő számla',
+  de: 'Rechnung und Sammelrechnung für AliExpress',
+  nl: 'Factuur en verzamelfactuur voor AliExpress',
+};
+
 const DESCRIPTION = {
   en: 'AliExpress invoice for one or more orders: one combined invoice that matches your bank payment, as PDF, CSV or ISDOC.',
   sk: 'Faktúra z AliExpressu za jednu aj viac objednávok: jedna faktúra, ktorej suma sedí s platbou z banky, v PDF, CSV aj ISDOC.',
@@ -50,11 +61,11 @@ const ACTION = {
 
 const root = path.join(__dirname, '..', '_locales');
 for (const { code } of I.LANGS) {
-  const brand = I.STRINGS[code].storeName;
+  const name = NAME[code] || I.STRINGS[code].storeName;
   const messages = {
-    extName: { message: brand },
+    extName: { message: name },
     extDescription: { message: DESCRIPTION[code] },
-    actionTitle: { message: `${brand} - ${ACTION[code]}` },
+    actionTitle: { message: `${name} - ${ACTION[code]}` },
   };
   const dir = path.join(root, CHROME_LOCALE[code] || code);
   fs.mkdirSync(dir, { recursive: true });

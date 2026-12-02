@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "Verzamelfactuur voor AliExpress"
+    "message": "Factuur en verzamelfactuur voor AliExpress"
   },
   "extDescription": {
     "message": "AliExpress-factuur voor één of meer bestellingen: één verzamelfactuur die klopt met je bankbetaling, als PDF, CSV of ISDOC."
   },
   "actionTitle": {
-    "message": "Verzamelfactuur voor AliExpress - Mijn bestellingen openen"
+    "message": "Factuur en verzamelfactuur voor AliExpress - Mijn bestellingen openen"
   }
 }

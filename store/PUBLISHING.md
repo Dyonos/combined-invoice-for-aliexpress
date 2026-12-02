@@ -32,7 +32,8 @@ Copy from `store/listing.md`:
 - icon `store/icon-store-128.png`,
 - screenshots `store/screenshots/*.png` (1280 x 800) in file name order,
 - small promo tile `store/promo-440x280.png`,
-- homepage and support URLs (the GitHub repository).
+- homepage URL https://dyonos.github.io/combined-invoice-for-aliexpress/ (the website) and support URL
+  https://ingrep.featurebase.app (the feedback board).
 
 The name and the short description come from the extension itself (`_locales`).
 
@@ -74,7 +75,8 @@ newer and no data collection (`firefoxManifest()` in `tools/build-store.js`). Th
 3. Source code: **No**. The package is the source as it is, nothing is minified, bundled or generated.
 4. Describe Add-on: the name and the summary come from `_locales`. The description is in `store/listing.md`, without
    the words about page numbers (Firefox prints none). Categories **Shopping** and **Download Management**, support
-   website https://ingrep.featurebase.app (public feedback board, no account needed), license **MIT**. The extension sends no
+   website https://ingrep.featurebase.app (public feedback board, no account needed), homepage
+   https://dyonos.github.io/combined-invoice-for-aliexpress/, license **MIT**. The extension sends no
    data, so a privacy policy is optional; the text of `PRIVACY.md` fits.
 5. Notes for Reviewers: the extension works only on the "My orders" page of a signed-in AliExpress account and reads
    the order receipts through the page's own request library, so there is no test account to share.

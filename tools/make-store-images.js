@@ -1,5 +1,7 @@
 // Chrome Web Store screenshots with made-up data: node tools/make-store-images.js
 // -> store/screenshots/*.png (1280 x 800) and store/promo-440x280.png
+// Pictures for the website: node tools/make-store-images.js --site
+// -> docs/img/<language>-orders.png, -invoice.png and -batch.png (1280 x 800), the panel and the invoice in that language
 // Needs Google Chrome (CHROME_PATH or the default path on Windows). Opens the extension pages
 // in preview mode (test/fixtures) with the settings put into localStorage.
 'use strict';
@@ -161,6 +163,17 @@ const JOBS = [
   { name: 'promo-440x280.png', file: '_promo.html', html: PROMO, size: '440,280' },
 ];
 
+// the languages of the website (docs/)
+const SITE_LANGS = ['en', 'sk', 'cs', 'de', 'pl'];
+const SITE_JOBS = SITE_LANGS.flatMap((lang) => {
+  const settings = Object.assign({}, DEMO, { lang, invoiceLang: lang });
+  return [
+    { name: `${lang}-orders.png`, file: `_site-${lang}-1.html`, html: ordersPage(settings), size: '1280,800' },
+    { name: `${lang}-invoice.png`, file: `_site-${lang}-2.html`, html: withDraft(page('invoice.html', settings), EDITED_DRAFT), size: '1280,800' },
+    { name: `${lang}-batch.png`, file: `_site-${lang}-3.html`, html: ordersPage(settings, ORDERS.map((o) => Object.assign({}, o, { pick: false })), null, BATCH_DEMO), size: '1280,800' },
+  ];
+});
+
 /** Renders html (written as src/<file>, so relative paths work) to a PNG with headless Chrome. */
 function shoot(html, file, size, outFile) {
   const tmp = path.join(SRC, file);
@@ -180,10 +193,12 @@ function shoot(html, file, size, outFile) {
 }
 
 if (require.main === module) {
-  fs.mkdirSync(path.join(OUT, 'screenshots'), { recursive: true });
-  for (const job of JOBS) {
-    shoot(job.html, job.file, job.size, path.join(OUT, job.name));
-    console.log('store/' + job.name);
+  const site = process.argv.includes('--site');
+  const out = site ? path.join(ROOT, 'docs', 'img') : OUT;
+  fs.mkdirSync(path.join(out, site ? '' : 'screenshots'), { recursive: true });
+  for (const job of site ? SITE_JOBS : JOBS) {
+    shoot(job.html, job.file, job.size, path.join(out, job.name));
+    console.log(path.relative(ROOT, path.join(out, job.name)).split(path.sep).join('/'));
   }
 }
 

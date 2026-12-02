@@ -8,12 +8,12 @@ description come from the extension itself (`_locales`), in 17 languages.
 - **Icon:** `store/icon-store-128.png`
 - **Screenshots (1280x800):** `store/screenshots/*.png`, uploaded in file name order (the first one is the main image)
 - **Small promo tile (440x280):** `store/promo-440x280.png`
-- **Homepage URL:** https://github.com/Dyonos/combined-invoice-for-aliexpress
+- **Homepage URL:** https://dyonos.github.io/combined-invoice-for-aliexpress/
 - **Support URL:** https://ingrep.featurebase.app
 
 ## English (default)
 
-**Name:** Combined Invoice for AliExpress
+**Name:** Combined Invoice Generator for AliExpress
 
 **Short description (from the extension):** AliExpress invoice for one or more orders: one combined invoice that matches your bank payment, as PDF, CSV or ISDOC.
 

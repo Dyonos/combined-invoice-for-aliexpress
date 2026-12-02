@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "Sammelrechnung für AliExpress"
+    "message": "Rechnung und Sammelrechnung für AliExpress"
   },
   "extDescription": {
     "message": "AliExpress-Rechnung für eine oder mehrere Bestellungen: eine Sammelrechnung, die zur Bankzahlung passt, als PDF, CSV oder ISDOC."
   },
   "actionTitle": {
-    "message": "Sammelrechnung für AliExpress - Meine Bestellungen öffnen"
+    "message": "Rechnung und Sammelrechnung für AliExpress - Meine Bestellungen öffnen"
   }
 }

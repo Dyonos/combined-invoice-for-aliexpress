@@ -1,11 +1,11 @@
 {
   "extName": {
-    "message": "Combined Invoice for AliExpress"
+    "message": "Combined Invoice Generator for AliExpress"
   },
   "extDescription": {
     "message": "AliExpress invoice for one or more orders: one combined invoice that matches your bank payment, as PDF, CSV or ISDOC."
   },
   "actionTitle": {
-    "message": "Combined Invoice for AliExpress - open My orders"
+    "message": "Combined Invoice Generator for AliExpress - open My orders"
   }
 }

@@ -2,6 +2,11 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.24.0 - 2026-12-02
+
+- New name in the browser and in the stores, with the words people search for: "Combined Invoice Generator for AliExpress". In German, Hungarian and Dutch the name now has the plain words for an AliExpress invoice ("Rechnung", "számla", "factuur"), because the store search finds whole words only. The panel, the invoice page and the ISDOC export keep the name Combined Invoice.
+- Website with a guide in English, Slovak, Czech, German and Polish: https://dyonos.github.io/combined-invoice-for-aliexpress/
+
 ## 1.23.0 - 2026-12-01
 
 - "Problem or idea?" and "Report a problem" next to errors open a public feedback board (https://ingrep.featurebase.app) instead of GitHub. Anyone can post ideas and problems and vote for them there without an account, and the board shows which ideas are planned, in progress or done.
