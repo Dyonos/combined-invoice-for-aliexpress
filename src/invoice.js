@@ -11,6 +11,7 @@
   const I = globalThis.AliFaI18n;
   const D = globalThis.AliFaDocs;
   const E = globalThis.AliFaExport;
+  const R = globalThis.AliFaRates;
   const $ = (id) => document.getElementById(id);
   const hasExt = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
   // Firefox: its print dialog names the PDF printer differently, and a copy from its store is known by the
@@ -63,6 +64,26 @@
   }
   let settings = await S.load();
   I.setLang(settings.lang);
+  // Kept in the browser apart from the settings: the documents made before (alifa.invoiced, see A.markInvoiced), the
+  // next numbers of the own number series ({ next: { [year or '']: number } }) and the ECB rates downloaded before
+  // (see AliFaRates.lookup). The preview outside the extension takes them from window.ALIFA_INVOICED and so on.
+  const INVOICED_KEY = 'alifa.invoiced';
+  const SERIES_KEY = 'alifa.series';
+  const RATES_KEY = 'alifa.rates';
+  const objOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  let invoicedRecords = {};
+  let seriesNext = {};
+  let rates = {};
+  if (hasExt) {
+    const got = await chrome.storage.local.get([INVOICED_KEY, SERIES_KEY, RATES_KEY]);
+    invoicedRecords = objOf(got[INVOICED_KEY]);
+    seriesNext = objOf(objOf(got[SERIES_KEY]).next);
+    rates = objOf(got[RATES_KEY]);
+  } else {
+    invoicedRecords = objOf(globalThis.ALIFA_INVOICED);
+    seriesNext = objOf(globalThis.ALIFA_SERIES);
+    rates = objOf(globalThis.ALIFA_RATES);
+  }
   const docLangOf = (s) => (I.STRINGS[s.invoiceLang] ? s.invoiceLang : 'en');
   let docLang = docLangOf(settings);
 
@@ -80,7 +101,7 @@
     shipNote: !!settings.shipNoteOn, // "(no tracking)" on Shipping and fees
     docType: 'invoice', // or 'credit': credit notes for the refunded amounts; 'all': both (several invoices)
     date: '', // date of issue typed in the toolbar ('' = automatic), one invoice only
-    show: Object.assign({ logo: true, images: false, stores: true, status: false, dates: false }, settings.show),
+    show: Object.assign({}, S.DEFAULTS.show, settings.show),
   };
   // the invoices of a month open with their credit notes ('all'), the credit note of a month in its own tab as 'credit'
   if (hasRefunds && draft && (draft.docType === 'credit' || draft.docType === 'all')) {
@@ -424,7 +445,14 @@
   window.addEventListener('beforeprint', updatePageCss);
   if (hasExt && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener(async (changed, area) => {
-      if (area !== 'local' || !changed[S.KEY]) return;
+      if (area !== 'local') return;
+      // documents made and the number series, also in another tab: the numbers on this page follow them
+      if (changed[INVOICED_KEY]) invoicedRecords = objOf(changed[INVOICED_KEY].newValue);
+      if (changed[SERIES_KEY]) seriesNext = objOf(objOf(changed[SERIES_KEY].newValue).next);
+      if (!changed[S.KEY]) {
+        if (changed[INVOICED_KEY] || changed[SERIES_KEY]) render();
+        return;
+      }
       settings = await S.load();
       if (settings.lang !== I.lang()) I.setLang(settings.lang);
       docLang = docLangOf(settings);
@@ -589,11 +617,32 @@
       edits,
       numbers,
       changes,
+      series: { next: seriesNext, made: A.invoicedIndex(invoicedRecords).byKey },
+      rates,
     });
   }
 
-  function totalRow(label, value, cls) {
-    return `<tr${cls ? ` class="${cls}"` : ''}><td>${esc(label)}</td><td>${esc(value)}</td></tr>`;
+  // ---------------------------------------------------------------- ECB rates
+
+  // The rates a document needs and that are not in the browser yet are downloaded once; a failed download is tried
+  // again when the tab is opened again (the invoice then says the amounts are missing).
+  let ratesLoading = false;
+  const ratesFailed = new Set();
+  const needKey = (n) => `${n.from}>${n.to}@${n.date}`;
+
+  async function loadRates(docs) {
+    const needs = docs.map((d) => d.localNeed).filter((n) => n && !ratesFailed.has(needKey(n)));
+    if (!needs.length || ratesLoading) return;
+    ratesLoading = true;
+    try {
+      rates = R.merge(rates, await R.download(needs));
+      if (hasExt) await chrome.storage.local.set({ [RATES_KEY]: rates }).catch(() => {});
+    } catch (e) {
+      for (const n of needs) ratesFailed.add(needKey(n));
+    } finally {
+      ratesLoading = false;
+    }
+    render();
   }
 
   /** Picture of an item from the receipt (AliExpress sometimes gives it without the protocol). */
@@ -626,11 +675,11 @@
           ${logo}
           <h1>${esc(d.title)}</h1>
           <div class="doc-no">${esc(T('doc.no'))} ${number}</div>
-          ${d.credit ? `<div class="doc-ref">${esc(T('doc.toInvoice', { number: d.invoiceNumber }))}</div>` : ''}
+          ${d.credit ? `<div class="doc-ref">${esc(d.reference)}</div>` : ''}
         </div>
         <table class="meta">
           <tr><td>${esc(T('doc.issueDate'))}</td><td>${esc(dateText(d.issueDate))}</td></tr>
-          ${d.credit ? '' : `<tr><td>${esc(T('doc.paymentDate'))}</td><td>${esc(dateText(d.paymentDate))}</td></tr>`}
+          ${d.credit ? '' : `<tr><td>${esc(T(d.taxPoint ? 'doc.taxPoint' : 'doc.paymentDate'))}</td><td>${esc(dateText(d.paymentDate))}</td></tr>`}
           <tr><td>${esc(T('doc.paymentMethod'))}</td><td>${esc(d.methods.join(', '))}</td></tr>
         </table>
       </div>
@@ -656,15 +705,19 @@
       ? `<button type="button" class="line-del no-print" data-del="${esc(l.manual)}" data-order="${esc(o.orderId)}" title="${esc(I.t('inv.removeLine'))}" aria-label="${esc(I.t('inv.removeLine'))}">×</button>`
       : '');
 
+    // the column with the unit price without VAT (show.net, one VAT rate): one column more
+    const net = d.netColumn;
+    const cols = net ? 6 : 5;
+    const netCell = (l) => (net ? `<td class="unit net">${l && l.netUnitCents !== null && l.netUnitCents !== undefined ? esc(money(l.netUnitCents)) : ''}</td>` : '');
     let n = 0;
     const bodies = d.orders.map((o) => {
-      const orderHead = `<tr class="order-head"><td colspan="5">${esc(T('doc.orderNo'))} <b>${esc(o.orderId)}</b>${o.extra.length ? ` (${esc(o.extra.join(', '))})` : ''}</td></tr>`;
-      const allocation = o.allocation ? `<tr class="alloc-note"><td class="num"></td><td colspan="4">${esc(o.allocation)}</td></tr>` : '';
+      const orderHead = `<tr class="order-head"><td colspan="${cols}">${esc(T('doc.orderNo'))} <b>${esc(o.orderId)}</b>${o.extra.length ? ` (${esc(o.extra.join(', '))})` : ''}</td></tr>`;
+      const allocation = o.allocation ? `<tr class="alloc-note"><td class="num"></td><td colspan="${cols - 1}">${esc(o.allocation)}</td></tr>` : '';
       const rows = o.lines.map((l) => {
         if (l.kind === 'refund') {
           n++;
           return `<tr class="item"><td class="num">${n}.</td><td><div class="title">${esc(l.text)}</div></td>` +
-            `<td class="qty"></td><td class="unit"></td><td class="sum">${esc(money(l.lineCents))}</td></tr>`;
+            `<td class="qty"></td>${netCell()}<td class="unit"></td><td class="sum">${esc(money(l.lineCents))}</td></tr>`;
         }
         if (l.kind === 'item') {
           n++;
@@ -676,56 +729,76 @@
           return `<tr class="item${l.manual ? ' manual' : ''}"><td class="num">${n}.</td>` +
             `<td>${img}<div class="title" contenteditable="plaintext-only" spellcheck="false" data-key="${esc(l.key)}">${esc(l.text)}</div>` +
             `${l.sku ? `<div class="sku">${esc(l.sku)}</div>` : ''}</td>` +
-            `<td class="qty">${qtyHtml}</td><td class="unit">${l.editable ? field(o, l, 'unit', unit) : esc(unit)}</td>` +
+            `<td class="qty">${qtyHtml}</td>${netCell(l)}<td class="unit">${l.editable ? field(o, l, 'unit', unit) : esc(unit)}</td>` +
             `<td class="sum">${esc(money(l.lineCents))}${del(o, l)}</td></tr>`;
         }
         if (l.kind === 'charge') {
           // shipping, discounts and fees: label and amount can be changed
           return `<tr class="charge${l.manual ? ' manual' : ''}"><td class="num"></td>` +
             `<td><div class="label" contenteditable="plaintext-only" spellcheck="false" data-key="${esc(l.nameKey)}">${esc(l.text)}</div></td>` +
-            `<td class="qty"></td><td class="unit"></td>` +
+            `<td class="qty"></td>${netCell()}<td class="unit"></td>` +
             `<td class="sum">${l.editable ? field(o, l, 'charge', money(l.lineCents)) : esc(money(l.lineCents))}${del(o, l)}</td></tr>`;
         }
         // receipt sub-lines (customs duty and benefit breakdowns) are not printed on the invoice, only the main lines
-        return `<tr class="${l.kind}"><td class="num"></td><td>${esc(l.text)}</td><td class="qty"></td><td class="unit"></td><td class="sum">${esc(money(l.lineCents))}</td></tr>`;
+        return `<tr class="${l.kind}"><td class="num"></td><td>${esc(l.text)}</td><td class="qty"></td>${netCell()}<td class="unit"></td><td class="sum">${esc(money(l.lineCents))}</td></tr>`;
       }).join('');
       // adding an item or a fee to the order (screen only)
       const add = d.editable
-        ? `<tr class="add-row no-print"><td class="num"></td><td colspan="4">` +
+        ? `<tr class="add-row no-print"><td class="num"></td><td colspan="${cols - 1}">` +
           `<button type="button" class="add-btn" data-add="item" data-order="${esc(o.orderId)}" title="${esc(I.t('inv.addItemTitle'))}">${esc(I.t('inv.addItem'))}</button>` +
           `<button type="button" class="add-btn" data-add="fee" data-order="${esc(o.orderId)}" title="${esc(I.t('inv.addFeeTitle'))}">${esc(I.t('inv.addFee'))}</button></td></tr>`
         : '';
-      const total = d.credit ? '' : `<tr class="order-total"><td class="num"></td><td colspan="3">${esc(T('doc.orderTotal'))}</td><td class="sum">${esc(money(o.totalCents))}</td></tr>`;
+      const total = d.credit ? '' : `<tr class="order-total"><td class="num"></td><td colspan="${cols - 2}">${esc(T('doc.orderTotal'))}</td><td class="sum">${esc(money(o.totalCents))}</td></tr>`;
       return `<tbody>${orderHead}${allocation}${rows}${add}${total}</tbody>`;
     }).join('');
 
     const table = `
-      <table class="items">
-        <thead><tr><th class="num">#</th><th>${esc(T('doc.description'))}</th><th class="qty">${esc(T('doc.qty'))}</th><th class="unit">${esc(T('doc.unitPrice'))}</th><th class="sum">${esc(T('doc.amount'))}</th></tr></thead>
+      <table class="items${net ? ' with-net' : ''}">
+        <thead><tr><th class="num">#</th><th>${esc(T('doc.description'))}</th><th class="qty">${esc(T('doc.qty'))}</th>` +
+        `${net ? `<th class="unit net">${esc(T('doc.unitPriceNet'))}</th>` : ''}<th class="unit">${esc(T('doc.unitPrice'))}</th><th class="sum">${esc(T('doc.amount'))}</th></tr></thead>
         ${bodies}
       </table>`;
 
+    // Totals: without VAT, the total and "of which VAT (collected by AliExpress)" under it; a credit note with the VAT
+    // given back. With the amounts in the currency of the customer's country, they are in a second column.
+    const vatCents = d.credit ? d.refundVatCents : d.vatCents;
+    const vatRate = d.credit ? d.refundVatRate : d.vatRate;
+    const loc = d.local;
+    const locMoney = (c) => (loc && c !== null && c !== undefined ? I.moneyIn(docLang, c, loc.currency) : '');
+    const row = (label, value, localValue, cls) => `<tr${cls ? ` class="${cls}"` : ''}><td>${esc(label)}</td><td>${esc(value)}</td>` +
+      `${loc ? `<td class="local">${esc(localValue)}</td>` : ''}</tr>`;
     const t = [];
-    if (d.credit) {
-      t.push(totalRow(T('doc.total'), money(d.totalCents), 'grand'));
+    if (loc) t.push(`<tr class="cur-head"><td></td><td>${esc(d.currency)}</td><td class="local">${esc(loc.currency)}</td></tr>`);
+    const vatLabel = vatRate !== null && vatRate !== undefined ? T('doc.vatOf', { rate: D.percentText(docLang, vatRate) }) : T('doc.vatOfAll');
+    if (vatCents !== null) t.push(row(T('doc.totalExclVat'), money(d.totalCents - vatCents), locMoney(loc && loc.baseCents), 'muted'));
+    if (d.bonusCents) {
+      t.push(row(T('doc.total'), money(d.totalCents), locMoney(loc && loc.totalCents)));
+      if (vatCents !== null) t.push(row(vatLabel, money(vatCents), locMoney(loc && loc.vatCents), 'muted'));
+      t.push(row(T('doc.paidCredit'), money(-d.bonusCents), ''));
+      t.push(row(T('doc.paidCard'), money(d.paidCents), '', 'grand'));
     } else {
-      if (d.vatCents !== null) {
-        t.push(totalRow(T('doc.totalExclVat'), money(d.totalCents - d.vatCents), 'muted'));
-        t.push(totalRow(`${T('doc.vat')}${d.vatRate ? ' ' + d.vatRate + '%' : ''}`, money(d.vatCents), 'muted'));
-      }
-      if (d.bonusCents) {
-        t.push(totalRow(T('doc.total'), money(d.totalCents)));
-        t.push(totalRow(T('doc.paidCredit'), money(-d.bonusCents)));
-        t.push(totalRow(T('doc.paidCard'), money(d.paidCents), 'grand'));
-      } else {
-        t.push(totalRow(T('doc.total'), money(d.totalCents), 'grand'));
-      }
+      t.push(row(T('doc.total'), money(d.totalCents), locMoney(loc && loc.totalCents), 'grand'));
+      if (vatCents !== null) t.push(row(vatLabel, money(vatCents), locMoney(loc && loc.vatCents), 'muted'));
     }
-    const totals = `<div class="totals"><table>${t.join('')}</table></div>`;
+    let rateLine = '';
+    if (loc) {
+      const sides = D.rateSides(docLang, loc.rate, loc.from, loc.currency);
+      rateLine = `<p class="rate-line">${esc(T('doc.localRate', { date: dateText(loc.rateDate), from: sides.from, to: sides.to }))}</p>`;
+    }
+    const totals = `<div class="totals${loc ? ' with-local' : ''}"><table>${t.join('')}</table>${rateLine}</div>`;
 
+    // an order of more than 150 euros: its VAT is paid on import, by the buyer
+    const importNote = d.importNote ? `<p class="doc-note">${esc(T('doc.importVat'))}</p>` : '';
+    // signatures and posting (show.sign): names from the settings, a line for each signature
+    const sign = d.sign ? `
+      <table class="sign">
+        <tr><td>${esc(T('doc.signMadeBy'))}:</td><td class="sign-name">${esc(d.sign.madeBy)}</td><td class="sign-line">${esc(T('doc.signature'))}:</td></tr>
+        <tr><td>${esc(T('doc.signApprovedBy'))}:</td><td class="sign-name">${esc(d.sign.approvedBy)}</td><td class="sign-line">${esc(T('doc.signature'))}:</td></tr>
+        <tr><td>${esc(T('doc.signPosting'))}:</td><td class="sign-name">${esc(d.sign.posting)}</td><td></td></tr>
+      </table>` : '';
     // note at the bottom of the invoice from the settings (empty = none)
     const foot = d.note ? `<p class="doc-foot">${esc(d.note)}</p>` : '';
-    return head + table + totals + foot;
+    return head + table + totals + importNote + sign + foot;
   }
 
   /** The check against the bank amount and the warnings (screen only, in the interface language). */
@@ -801,6 +874,10 @@
         }
       }
     }
+    // the amounts in the currency of the company's country: the ECB rate could not be downloaded, or the ECB has none
+    const failed = docs.filter((d) => d.localNeed && ratesFailed.has(needKey(d.localNeed))).map((d) => d.localNeed.to);
+    for (const c of new Set(failed)) warnings.push(I.t('inv.rateFailed', { currency: c }));
+    for (const c of new Set(docs.map((d) => d.localNone).filter(Boolean))) warnings.push(I.t('inv.rateNone', { currency: c }));
     $('warnings').innerHTML = warnings.map((w) => `<li>${esc(w)}</li>`).join('');
 
     // changes typed on the invoice, and the check in the small bar of a hidden panel
@@ -877,10 +954,8 @@
       document.title = pageTitle(docs);
       return;
     }
-    if (D.isDefaultTitle(ui.title) && ui.title !== docs[0].title) {
-      ui.title = docs[0].title;
-      $('title').value = ui.title;
-    }
+    // a default title follows the invoice language and the document type: the field shows it as it is printed
+    if (D.isDefaultTitle(ui.title) && document.activeElement !== $('title')) $('title').value = docs[0].title;
     $('bankCur').textContent = I.currencySymbol(docs[0].currency);
     if (!multi) {
       const d = docs[0];
@@ -899,6 +974,7 @@
     document.title = pageTitle(shown.length ? shown : docs);
     // saving each as PDF is for several documents
     for (const id of ['each', 'each2']) $(id).hidden = !multi || docs.length < 2;
+    loadRates(docs);
   }
 
   // ---------------------------------------------------------------- export
@@ -959,16 +1035,22 @@
   // ---------------------------------------------------------------- documents made
 
   // A printed (or only shown in the print window), saved or exported document is remembered by its orders, so the
-  // invoices of a month show which payments already have one (A.markInvoiced). Kept in the browser only.
-  const INVOICED_KEY = 'alifa.invoiced';
+  // invoices of a month show which payments already have one (A.markInvoiced), and a document keeps its number of
+  // the own number series when it is made again. A number of the series is used up by the document it is printed on:
+  // the next number moves past it. Kept in the browser only.
   let madeQueue = Promise.resolve();
 
   function rememberMade(docs) {
     if (!hasExt || !docs.length) return;
     const list = docs.map((d) => ({ type: d.type, orderIds: d.orders.map((o) => o.orderId), number: d.number }));
+    const used = docs.filter((d) => d.series && d.number);
     madeQueue = madeQueue.then(async () => {
-      const r = await chrome.storage.local.get(INVOICED_KEY);
-      await chrome.storage.local.set({ [INVOICED_KEY]: A.markInvoiced(r[INVOICED_KEY], list, todayIso()) });
+      const r = await chrome.storage.local.get([INVOICED_KEY, SERIES_KEY]);
+      invoicedRecords = A.markInvoiced(r[INVOICED_KEY], list, todayIso());
+      const next = Object.assign({}, objOf(objOf(r[SERIES_KEY]).next));
+      for (const d of used) next[d.series.key] = Math.max(parseInt(next[d.series.key], 10) || 1, d.series.seq + 1);
+      seriesNext = next;
+      await chrome.storage.local.set(Object.assign({ [INVOICED_KEY]: invoicedRecords }, used.length ? { [SERIES_KEY]: { next } } : {}));
     }).catch(() => {});
   }
 

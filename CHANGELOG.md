@@ -2,6 +2,19 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.26.0 - 2026-12-07
+
+- Document title: "Invoice" stays the default. The settings can switch to neutral titles, "Purchase summary" and "Refund summary" in the invoice language, or to a title of your own.
+- Corrected titles: a German credit note is a "Rechnungskorrektur" ("Gutschrift" means self-billing) and a Hungarian one a "Módosító számla". Turkish, Russian, Ukrainian and Japanese documents have neutral titles, because there the old ones meant a request for payment or a document only a seller issues.
+- VAT collected by AliExpress is shown under the total as "of which VAT 23% (collected by AliExpress)", and the date of payment is named the tax point.
+- A credit note names its invoice ("to invoice No. ... of ...") and shows the VAT paid back when the refunded orders have one VAT rate.
+- Customs duty and the handling fee in "Shipping and fees" are lines of their own. An order over 150 euros without VAT on the receipt gets a note that import VAT can be deducted only on the basis of a customs declaration in the buyer's name.
+- Optional on the invoice page: a column with the unit price without VAT (when the document has one VAT rate), and signatures with the posting (prepared by, approved / posted by, debit / credit), with the names from the settings.
+- Own number series, for example 2026/0001, with the format and the next number in the settings. A number is used up when its document is printed, saved as PDF or exported, and a document made again keeps its number.
+- The amounts also in the currency of the company's country, for example in CZK on an invoice in euros for a Czech company, at the last euro reference rate of the European Central Bank before the day of payment. The extension downloads the rates it needs from the ECB Data Portal; the request contains only currencies and dates. It can be switched off in the settings.
+- The default supplier follows the company's country: AliExpress CIS Holding for Russia and the other CIS countries, AliExpress Korea Holding for South Korea.
+- French company details are labelled SIREN and N° TVA intracommunautaire, Korean ones 사업자등록번호.
+
 ## 1.25.0 - 2026-12-07
 
 - Invoices for a month: a new section in the panel on My orders. Choose a month (the previous one is preselected) and click "Load orders". The extension loads all orders of the month with their receipts, fills in orders that AliExpress skipped in the list, and puts the orders of one checkout (paid on the same day, with order numbers that follow each other) on one invoice, so there is one invoice per bank payment. Refunded orders get credit notes.

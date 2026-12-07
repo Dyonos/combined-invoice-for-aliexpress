@@ -42,3 +42,16 @@ test('settings backup keeps a valid logo and drops anything else', () => {
   assert.equal(back.profiles[1].logo, undefined);
   assert.equal(S.DEFAULTS.invoiceNote, '');
 });
+
+test('document defaults: "Invoice", automatic numbers, the company currency on, no signatures', () => {
+  assert.equal(S.DEFAULTS.title, 'Invoice');
+  assert.equal(S.DEFAULTS.numbering, 'auto');
+  assert.equal(S.DEFAULTS.seriesFormat, 'YYYY/NNNN');
+  assert.equal(S.DEFAULTS.localCurrency, true);
+  assert.deepEqual([S.DEFAULTS.show.net, S.DEFAULTS.show.sign], [false, false]);
+  assert.deepEqual([S.DEFAULTS.signMadeBy, S.DEFAULTS.signApprovedBy, S.DEFAULTS.signPosting], ['', '', '']);
+  // a backup keeps them
+  const s = Object.assign({}, S.DEFAULTS, { numbering: 'series', seriesFormat: 'FA-NNNN', localCurrency: false, signPosting: '501 / 321' });
+  const back = S.fromExport(JSON.parse(JSON.stringify(S.toExport(s))));
+  assert.deepEqual([back.numbering, back.seriesFormat, back.localCurrency, back.signPosting], ['series', 'FA-NNNN', false, '501 / 321']);
+});

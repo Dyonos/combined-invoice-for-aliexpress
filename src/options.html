@@ -39,6 +39,13 @@
     .muted { color: #6b6b70; font-size: 12px; }
     .feedback { margin: 18px 0 0; }
     .feedback a { color: inherit; }
+    .field { display: grid; gap: 6px; }
+    .field-label { font-size: 12px; font-weight: 600; color: #6b6b70; }
+    .sub { margin: 0 0 4px 24px; }
+    .sub .muted { margin: 0; font-weight: 400; }
+    .own-row input[type="text"] { flex: 1; width: auto; }
+    input:disabled { background: #f5f5f7; color: #9d9da3; }
+    .hint { font-weight: 400; }
     .bar { position: sticky; bottom: 0; display: flex; gap: 10px; align-items: center; padding: 12px 0; background: linear-gradient(transparent, #f2f2f5 30%); }
   </style>
 </head>
@@ -66,12 +73,24 @@
 
     <h2 data-i18n="opt.invoice"></h2>
     <div class="card grid">
-      <label class="c6"><span data-i18n="opt.docTitle"></span>
-        <input id="title" type="text">
-      </label>
-      <label class="c2"><span data-i18n="opt.prefix"></span>
-        <input id="prefix" type="text">
-      </label>
+      <div class="c6 field"><span class="field-label" data-i18n="opt.docTitle"></span>
+        <label class="check-row"><input type="radio" name="titleStyle" value="invoice"> <span id="titleInvoice"></span></label>
+        <label class="check-row"><input type="radio" name="titleStyle" value="summary"> <span id="titleSummary"></span></label>
+        <div class="check-row own-row"><label class="check-row"><input type="radio" name="titleStyle" value="own"> <span data-i18n="opt.titleOwn"></span></label> <input id="title" type="text"></div>
+      </div>
+      <div class="c6 field"><span class="field-label" data-i18n="opt.numbering"></span>
+        <label class="check-row"><input type="radio" name="numbering" value="auto"> <span id="numAuto"></span></label>
+        <div class="sub grid">
+          <label class="c2"><span data-i18n="opt.prefix"></span><input id="prefix" type="text"></label>
+        </div>
+        <label class="check-row"><input type="radio" name="numbering" value="series"> <span id="numSeries"></span></label>
+        <div class="sub grid">
+          <label class="c3"><span data-i18n="opt.seriesFormat"></span><input id="seriesFormat" type="text"></label>
+          <label class="c2"><span data-i18n="opt.seriesNext"></span><input id="seriesNext" type="number" min="1" step="1"></label>
+          <p class="c6 muted" data-i18n="opt.seriesHint"></p>
+        </div>
+      </div>
+      <label class="c6 check-row"><input id="localCurrency" type="checkbox"> <span data-i18n="opt.localCurrency"></span></label>
       <label class="c6"><span data-i18n="opt.euNote"></span>
         <input id="euNote" type="text">
       </label>
@@ -82,9 +101,24 @@
       <label class="c6 check-row"><input id="shipNoteOn" type="checkbox"> <span data-i18n="opt.shipOn"></span></label>
       <label class="c6"><span data-i18n="opt.supplier"></span>
         <textarea id="supplier"></textarea>
+        <span class="muted hint" data-i18n="opt.supplierHint"></span>
       </label>
       <label class="c6"><span data-i18n="opt.invoiceNote"></span>
         <input id="invoiceNote" type="text">
+      </label>
+    </div>
+
+    <h2 data-i18n="opt.signHead"></h2>
+    <div class="card grid">
+      <label class="c6 check-row"><input id="signOn" type="checkbox"> <span data-i18n="opt.signOn"></span></label>
+      <label class="c3"><span data-i18n="opt.signMadeBy"></span>
+        <input id="signMadeBy" type="text">
+      </label>
+      <label class="c3"><span data-i18n="opt.signApprovedBy"></span>
+        <input id="signApprovedBy" type="text">
+      </label>
+      <label class="c3"><span data-i18n="opt.signPosting"></span>
+        <input id="signPosting" type="text">
       </label>
     </div>
 
@@ -101,8 +135,12 @@
     </div>
     <p class="muted feedback"><a href="https://ingrep.featurebase.app" target="_blank" rel="noopener" data-i18n="feedback" data-i18n-title="feedbackTitle"></a></p>
   </main>
+  <script src="core.js"></script>
   <script src="settings.js"></script>
   <script src="i18n.js"></script>
+  <script src="export.js"></script>
+  <script src="rates.js"></script>
+  <script src="documents.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

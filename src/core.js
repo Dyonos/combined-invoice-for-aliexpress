@@ -213,6 +213,8 @@
     },
     { key: 'totalRefundTaxAmount', label: 'VAT adjustment', sign: 0 },
   ];
+  // parts of "Shipping and fees" printed as lines of their own (normalizeReceipt)
+  const SPLIT_FEES = { totalDutyAmount: 'Customs duty', totalHandlingFeeAmount: 'Handling fee' };
 
   function maskCard(cardNo) {
     if (!cardNo) return '';
@@ -300,6 +302,18 @@
         }
       }
     }
+    // customs duty and a handling fee in "Shipping and fees" get lines of their own: the receipt has them as parts of it
+    const fees = charges.find((c) => c.key === 'totalReceivableTaxAmount');
+    if (fees && fees.cents > 0) {
+      const parts = Object.keys(SPLIT_FEES).map((key) => fees.children.find((c) => c.key === key && c.cents > 0)).filter(Boolean);
+      const partsCents = parts.reduce((a, c) => a + c.cents, 0);
+      if (parts.length && partsCents <= fees.cents) {
+        const split = parts.map((c) => ({ key: c.key, label: SPLIT_FEES[c.key], cents: c.cents, flexible: false, children: [] }));
+        const rest = fees.cents - partsCents;
+        charges.splice(charges.indexOf(fees), 1, ...(rest ? [Object.assign({}, fees, { cents: rest, children: [] })] : []), ...split);
+      }
+    }
+
     const residualCents = totalCents - sumOf();
     if (residualCents !== 0) {
       warnings.push({ code: 'residual', cents: residualCents, currency });

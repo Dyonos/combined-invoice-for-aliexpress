@@ -3,9 +3,19 @@
   'use strict';
   const S = globalThis.AliFaSettings;
   const I = globalThis.AliFaI18n;
+  const D = globalThis.AliFaDocs;
   const $ = (id) => document.getElementById(id);
   let settings = await S.load();
   I.setLang(settings.lang);
+
+  // the next numbers of the own number series by year ('' = a format without the year), kept apart from the settings:
+  // the invoice page moves them on when it uses a number
+  const SERIES_KEY = 'alifa.series';
+  const store = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
+  const objOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+  let seriesNext = store ? objOf(objOf((await store.get(SERIES_KEY))[SERIES_KEY]).next) : objOf(globalThis.ALIFA_SERIES);
+  // the next number typed here is saved with the Save button; until then a number used meanwhile updates the field
+  let nextEdited = false;
   // no company yet (e.g. right after installation): show how to begin
   $('welcome').hidden = settings.profiles.some((p) => String(p.name || '').trim());
 
@@ -56,15 +66,60 @@
           <button type="button" class="btn danger" data-remove="${i}" ${settings.profiles.length < 2 ? 'disabled' : ''}>${esc(I.t('opt.remove'))}</button>
         </div>
       </div>`).join('');
-    $('title').value = settings.title;
+    // the title: "Invoice" or the neutral one in the invoice language, or an own one
+    const style = D.titleStyle(settings.title);
+    setRadio('titleStyle', style || 'own');
+    $('title').value = style ? '' : settings.title;
+    setRadio('numbering', settings.numbering === 'series' ? 'series' : 'auto');
     $('prefix').value = settings.numberPrefix;
+    $('seriesFormat').value = settings.seriesFormat;
+    $('localCurrency').checked = settings.localCurrency !== false;
     $('supplier').value = settings.supplier;
     $('euNote').value = settings.euNote;
     $('euDefault').checked = settings.euDefault !== false;
     $('shipNote').value = settings.shipNote;
     $('shipNoteOn').checked = !!settings.shipNoteOn;
     $('invoiceNote').value = settings.invoiceNote || '';
+    $('signOn').checked = !!(settings.show && settings.show.sign);
+    $('signMadeBy').value = settings.signMadeBy || '';
+    $('signApprovedBy').value = settings.signApprovedBy || '';
+    $('signPosting').value = settings.signPosting || '';
     $('docLang').value = settings.invoiceLang || 'en';
+    updateChoices();
+  }
+
+  function radio(name) {
+    const r = document.querySelector(`input[name="${name}"]:checked`);
+    return r ? r.value : '';
+  }
+
+  function setRadio(name, value) {
+    for (const r of document.querySelectorAll(`input[name="${name}"]`)) r.checked = r.value === value;
+  }
+
+  function todayParts() {
+    const d = new Date();
+    return [String(d.getFullYear()), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')];
+  }
+
+  // the next number shown is the one of this year (a format with the year) or of the series without the year
+  const seriesKey = () => (D.yearlySeries($('seriesFormat').value) ? todayParts()[0] : '');
+  const nextValue = () => Math.max(1, parseInt($('seriesNext').value, 10) || 1);
+
+  /** The titles in the invoice language, the examples of the numbers, and the fields of the chosen options. */
+  function updateChoices() {
+    const lang = $('docLang').value || settings.invoiceLang || 'en';
+    $('titleInvoice').textContent = `${I.tIn(lang, 'doc.invoice')} / ${I.tIn(lang, 'doc.creditNote')}`;
+    $('titleSummary').textContent = `${I.tIn(lang, 'doc.summary')} / ${I.tIn(lang, 'doc.refundSummary')}`;
+    const [y, m, d] = todayParts();
+    $('numAuto').textContent = I.t('opt.numAuto', { example: `${$('prefix').value.trim() || S.DEFAULTS.numberPrefix}-${y}${m}${d}-6663` });
+    if (!nextEdited) $('seriesNext').value = String(Math.max(1, parseInt(seriesNext[seriesKey()], 10) || 1));
+    $('numSeries').textContent = I.t('opt.numSeries', { example: D.seriesNumber($('seriesFormat').value, y, nextValue()) });
+    $('title').disabled = radio('titleStyle') !== 'own';
+    const series = radio('numbering') === 'series';
+    $('prefix').disabled = series;
+    $('seriesFormat').disabled = !series;
+    $('seriesNext').disabled = !series;
   }
 
   function collect() {
@@ -74,11 +129,20 @@
       return p;
     });
     const def = document.querySelector('input[name="default"]:checked');
+    const style = radio('titleStyle');
+    const ownTitle = $('title').value.trim();
     return Object.assign({}, settings, {
       profiles,
       profileId: def ? def.value : profiles[0].id,
-      title: $('title').value.trim() || S.DEFAULTS.title,
+      title: style === 'summary' ? D.SUMMARY_TITLE : style === 'own' && ownTitle ? ownTitle : S.DEFAULTS.title,
+      numbering: radio('numbering') === 'series' ? 'series' : 'auto',
       numberPrefix: $('prefix').value.trim() || S.DEFAULTS.numberPrefix,
+      seriesFormat: $('seriesFormat').value.trim() || S.DEFAULTS.seriesFormat,
+      localCurrency: $('localCurrency').checked,
+      signMadeBy: $('signMadeBy').value.trim(),
+      signApprovedBy: $('signApprovedBy').value.trim(),
+      signPosting: $('signPosting').value.trim(),
+      show: Object.assign({}, settings.show, { sign: $('signOn').checked }),
       supplier: $('supplier').value.trim(),
       euNote: $('euNote').value.trim() || S.DEFAULTS.euNote,
       euDefault: $('euDefault').checked,
@@ -107,6 +171,7 @@
     await S.save(stored);
   });
   $('docLang').addEventListener('change', async () => {
+    updateChoices();
     settings = collect();
     const stored = await S.load();
     stored.invoiceLang = settings.invoiceLang;
@@ -168,9 +233,35 @@
     settings.profiles[Number(btn.dataset.logoRemove)].logo = '';
     render();
   });
+  // the title and numbering options: their examples and fields follow the choice
+  for (const input of document.querySelectorAll('input[name="titleStyle"], input[name="numbering"]')) input.addEventListener('change', updateChoices);
+  $('prefix').addEventListener('input', updateChoices);
+  $('seriesFormat').addEventListener('input', updateChoices);
+  $('seriesNext').addEventListener('input', () => {
+    nextEdited = true;
+    updateChoices();
+  });
+  // a number used on the invoice page meanwhile moves the next number on
+  if (store && chrome.storage.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes[SERIES_KEY]) return;
+      seriesNext = objOf(objOf(changes[SERIES_KEY].newValue).next);
+      updateChoices();
+    });
+  }
+
   $('save').addEventListener('click', async () => {
     settings = collect();
     await S.save(settings);
+    if (nextEdited) {
+      const key = seriesKey();
+      seriesNext = Object.assign({}, seriesNext, { [key]: nextValue() });
+      if (store) {
+        const saved = objOf((await store.get(SERIES_KEY))[SERIES_KEY]);
+        await store.set({ [SERIES_KEY]: Object.assign({}, saved, { next: Object.assign({}, objOf(saved.next), { [key]: nextValue() }) }) });
+      }
+      nextEdited = false;
+    }
     flash(I.t('opt.saved'));
   });
   // backup: companies and texts to a file and back (e.g. when reinstalling the extension)

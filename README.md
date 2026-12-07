@@ -28,7 +28,7 @@ One AliExpress checkout often becomes several orders from different stores, but 
 - **Missing orders**: add an order by its number from the confirmation e-mail. With a payment date the extension also fills in orders that AliExpress skipped in the list.
 - **Invoice** in any of the 17 languages, set separately from the interface: items, shipping and discounts as separate lines, or spread into item prices. Several customer companies (company ID, tax ID, VAT ID), optional notes for goods from an EU warehouse and for shipping without tracking, print or save as PDF without browser header and footer.
 - **Interface in 17 languages**: English, German, French, Spanish, Italian, Portuguese, Dutch, Polish, Czech, Slovak, Hungarian, Romanian, Ukrainian, Russian, Turkish, Japanese, Korean.
-- **Private**: runs only in your browser, reads only your own signed-in account, sends nothing anywhere, no affiliate links. See [PRIVACY.md](PRIVACY.md).
+- **Private**: runs only in your browser, reads only your own signed-in account, sends none of your data anywhere (it downloads ECB exchange rates when a document needs them), no affiliate links. See [PRIVACY.md](PRIVACY.md).
 
 ## Install
 
@@ -67,6 +67,7 @@ npm run locales                   # _locales (name and description for Chrome)
 - `src/orders.js`, `src/orders.css` - panel and checkboxes on "My orders"
 - `src/invoice.*` - the invoice page
 - `src/documents.js`, `src/export.js` - the invoices of the invoice page and their CSV and ISDOC export (run in Node too)
+- `src/rates.js` - ECB exchange rates for the amounts in the currency of the company's country (runs in Node too)
 - `src/options.*`, `src/settings.js` - settings, backup and restore
 - `src/i18n.js` - translations; `test/i18n.test.js` checks that no language misses a text
 - `store/` - store listing texts, privacy answers, screenshots and the publishing guide (Chrome Web Store, Firefox Add-ons)

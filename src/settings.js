@@ -8,9 +8,22 @@
   const DEFAULTS = {
     lang: 'en', // interface language
     invoiceLang: 'en', // invoice language, set separately from the interface
+    // title of the documents: 'Invoice' (invoice and credit note), 'Purchase summary' (neutral titles: purchase summary
+    // and refund summary), both in the invoice language; any other text is the user's own title
     title: 'Invoice',
+    // numbers of the documents: 'auto' = prefix, date and amount (AE-20261103-6663), 'series' = own number series
+    numbering: 'auto',
     numberPrefix: 'AE',
+    // own number series: YYYY = year of the document, NNNN = its number (as many digits as N); the next number of
+    // each year is kept apart from the settings (alifa.series)
+    seriesFormat: 'YYYY/NNNN',
     mode: 'detail',
+    // the amounts also in the currency of the customer's country, at the ECB rate (downloaded when a document needs it)
+    localCurrency: true,
+    // signature block (shown with show.sign): who prepared the document, who approved or posted it, and the posting
+    signMadeBy: '',
+    signApprovedBy: '',
+    signPosting: '',
     // supplier as in the official AliExpress Imprint (Legal Information / Imprint), can be changed in the settings
     supplier: [
       'Alibaba.com Singapore E-Commerce Private Limited',
@@ -28,7 +41,8 @@
     shipNote: '(no tracking)',
     shipNoteOn: false,
     // what the invoice shows besides the items (remembers the last setting from the invoice page)
-    show: { logo: true, images: false, stores: true, status: false, dates: false },
+    // (net: column with the unit price without VAT, sign: signature block)
+    show: { logo: true, images: false, stores: true, status: false, dates: false, net: false, sign: false },
     // panel of the invoice page: 'side', 'top' or '' (on the side in wide windows, otherwise at the top), and hidden
     panel: '',
     panelHidden: false,

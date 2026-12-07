@@ -405,3 +405,30 @@ test('documents made before: by their orders, kept for about 18 months', () => {
   assert.deepEqual(later['credit:8000000000320007'], { n: 'CN-2', d: '2026-12-15' });
   assert.equal(A.invoicedKey('invoice', ['2', '10', '2']), 'invoice:10,2');
 });
+
+test('customs duty and a handling fee in "Shipping and fees" get lines of their own', () => {
+  const receipt = {
+    orderId: 'nov20-a',
+    orderTime: 'Nov 20, 2026',
+    itemsTotal: '€ 182,40',
+    totalReceivableTaxAmount: '€ 12,35',
+    totalDutyAmount: '€ 6,35',
+    totalHandlingFeeAmount: '€ 3,50',
+    orderTotal: '€ 194,75',
+    subOrders: [{ amount: '€ 182,40', itemCount: 1, itemTitle: 'Angle grinder', sellerName: 'Example Tools Store' }],
+  };
+  const o = A.normalizeReceipt(receipt);
+  // the rest of the fees stays on the "Shipping and fees" line
+  assert.deepEqual(o.charges.map((c) => [c.key, c.label, c.cents]), [
+    ['totalReceivableTaxAmount', 'Shipping and fees', 250],
+    ['totalDutyAmount', 'Customs duty', 635],
+    ['totalHandlingFeeAmount', 'Handling fee', 350],
+  ]);
+  assert.equal(o.residualCents, 0);
+  // fees made only of the two: no "Shipping and fees" line left
+  const only = A.normalizeReceipt(Object.assign({}, receipt, { totalReceivableTaxAmount: '€ 9,85', orderTotal: '€ 192,25' }));
+  assert.deepEqual(only.charges.map((c) => c.key), ['totalDutyAmount', 'totalHandlingFeeAmount']);
+  // parts larger than the fees (a receipt that does not add up): left as they are
+  const odd = A.normalizeReceipt(Object.assign({}, receipt, { totalReceivableTaxAmount: '€ 5,00', orderTotal: '€ 187,40' }));
+  assert.deepEqual(odd.charges.map((c) => [c.key, c.cents]), [['totalReceivableTaxAmount', 500]]);
+});

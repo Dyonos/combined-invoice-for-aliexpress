@@ -248,6 +248,9 @@ table.items .unit { width: 26mm; text-align: right; white-space: nowrap; }
 table.items .sum { position: relative; width: 26mm; text-align: right; white-space: nowrap; }
 table.items th.qty, table.items th.unit, table.items th.sum { text-align: right; }
 table.items tbody { break-inside: avoid; }
+/* the column with the unit price without VAT */
+table.items.with-net .unit { width: 24mm; }
+table.items td.net { color: #333; }
 tr.order-head td {
   padding-top: 4mm;
   border-bottom: 1px solid var(--line);
@@ -300,12 +303,22 @@ tr.add-row td { padding-top: 1mm; padding-bottom: 1mm; border-bottom: 1px solid 
 }
 .add-btn:hover { border-color: var(--accent); color: var(--accent); background: #fffaf8; }
 
-.totals { display: flex; justify-content: flex-end; margin-top: 6mm; }
+.totals { display: flex; flex-direction: column; align-items: flex-end; margin-top: 6mm; }
 .totals table { min-width: 86mm; border-collapse: collapse; font-size: 10pt; }
 .totals td { padding: 1.2mm 0; }
-.totals td:last-child { text-align: right; padding-left: 8mm; white-space: nowrap; }
+.totals td + td { text-align: right; padding-left: 8mm; white-space: nowrap; }
 .totals .grand td { padding-top: 2.5mm; border-top: 1.5px solid var(--ink); font-size: 13pt; font-weight: 800; }
 .totals .muted td { color: var(--muted); font-size: 9pt; }
+/* the amounts also in the currency of the company's country, and the ECB rate under them */
+.totals .cur-head td { padding: 0 0 0.5mm; color: var(--muted); font-size: 8pt; letter-spacing: 0.03em; }
+.rate-line { margin: 1.5mm 0 0; color: var(--muted); font-size: 8pt; }
+.doc-note { margin: 6mm 0 0; font-size: 8.5pt; }
+/* signatures and the posting */
+table.sign { margin-top: 12mm; border-collapse: collapse; font-size: 9pt; break-inside: avoid; }
+table.sign td { padding: 3mm 0 1mm; vertical-align: bottom; }
+table.sign td:first-child { padding-right: 4mm; color: var(--muted); white-space: nowrap; }
+table.sign .sign-name { min-width: 55mm; padding-right: 10mm; font-weight: 600; }
+table.sign .sign-line { width: 60mm; border-bottom: 1px solid #b8b8be; color: var(--muted); }
 .doc-foot { margin-top: 10mm; padding-top: 3mm; border-top: 1px solid var(--line); color: var(--muted); font-size: 8pt; }
 
 .doc-logo { display: block; max-width: 240px; max-height: 64px; margin-bottom: 10px; object-fit: contain; }
