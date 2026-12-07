@@ -406,6 +406,24 @@ test('documents made before: by their orders, kept for about 18 months', () => {
   assert.equal(A.invoicedKey('invoice', ['2', '10', '2']), 'invoice:10,2');
 });
 
+test('documents made from a settings backup: added, but a document the browser knows keeps its record', () => {
+  const browser = { 'invoice:1': { n: '2026/0014', d: '2026-12-01' } };
+  const backup = {
+    'invoice:1': { n: '2026/0009', d: '2026-11-02' },
+    'credit:2': { n: 'AE-CN-20261120-125', d: '2026-11-20' },
+    'invoice:3': { n: 'old', d: '2025-05-01' },
+    'invoice:4': 'broken',
+    'other:5': { n: 'x', d: '2026-11-20' },
+  };
+  assert.deepEqual(A.mergeInvoiced(browser, backup, '2026-12-07'), {
+    'invoice:1': { n: '2026/0014', d: '2026-12-01' },
+    'credit:2': { n: 'AE-CN-20261120-125', d: '2026-11-20' },
+  });
+  // a new installation has no list yet; a backup without a list changes nothing
+  assert.deepEqual(Object.keys(A.mergeInvoiced(undefined, backup, '2026-12-07')).sort(), ['credit:2', 'invoice:1']);
+  assert.deepEqual(A.mergeInvoiced(browser, {}, '2026-12-07'), browser);
+});
+
 test('customs duty and a handling fee in "Shipping and fees" get lines of their own', () => {
   const receipt = {
     orderId: 'nov20-a',

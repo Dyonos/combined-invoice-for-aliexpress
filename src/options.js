@@ -1,6 +1,7 @@
 /* Combined Invoice for AliExpress - settings for companies, invoice texts and language. */
 (async () => {
   'use strict';
+  const A = globalThis.AliFa;
   const S = globalThis.AliFaSettings;
   const I = globalThis.AliFaI18n;
   const D = globalThis.AliFaDocs;
@@ -11,9 +12,13 @@
   // the next numbers of the own number series by year ('' = a format without the year), kept apart from the settings:
   // the invoice page moves them on when it uses a number
   const SERIES_KEY = 'alifa.series';
+  // the documents made (AliFa.markInvoiced): they go into the settings backup with the next numbers
+  const INVOICED_KEY = 'alifa.invoiced';
   const store = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
   const objOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  let seriesNext = store ? objOf(objOf((await store.get(SERIES_KEY))[SERIES_KEY]).next) : objOf(globalThis.ALIFA_SERIES);
+  const kept = store ? await store.get([SERIES_KEY, INVOICED_KEY]) : {};
+  let seriesNext = store ? objOf(objOf(kept[SERIES_KEY]).next) : objOf(globalThis.ALIFA_SERIES);
+  let invoicedRecords = objOf(kept[INVOICED_KEY]);
   // the next number typed here is saved with the Save button; until then a number used meanwhile updates the field
   let nextEdited = false;
   // no company yet (e.g. right after installation): show how to begin
@@ -244,7 +249,9 @@
   // a number used on the invoice page meanwhile moves the next number on
   if (store && chrome.storage.onChanged) {
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes[SERIES_KEY]) return;
+      if (area !== 'local') return;
+      if (changes[INVOICED_KEY]) invoicedRecords = objOf(changes[INVOICED_KEY].newValue);
+      if (!changes[SERIES_KEY]) return;
       seriesNext = objOf(objOf(changes[SERIES_KEY].newValue).next);
       updateChoices();
     });
@@ -264,9 +271,12 @@
     }
     flash(I.t('opt.saved'));
   });
-  // backup: companies and texts to a file and back (e.g. when reinstalling the extension)
+  // backup: companies and texts to a file and back (e.g. when reinstalling the extension), with the next numbers of
+  // the own number series and the documents made, so a new installation goes on with the same numbers
   $('export').addEventListener('click', () => {
-    const data = JSON.stringify(S.toExport(collect()), null, 2);
+    // like the settings, the next number is the one on the page, saved or not
+    const series = nextEdited ? Object.assign({}, seriesNext, { [seriesKey()]: nextValue() }) : seriesNext;
+    const data = JSON.stringify(S.toExport(collect(), { series, invoiced: invoicedRecords }), null, 2);
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
     a.download = 'combined-invoice-settings.json';
@@ -277,12 +287,13 @@
     const file = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!file) return;
-    let imported = null;
+    let data = null;
     try {
-      imported = S.fromExport(JSON.parse(await file.text()));
+      data = JSON.parse(await file.text());
     } catch (err) {
-      imported = null;
+      data = null;
     }
+    const imported = S.fromExport(data);
     if (!imported) {
       flash(I.t('opt.importFailed'));
       return;
@@ -291,6 +302,18 @@
     if (imported.lang) I.setLang(imported.lang);
     settings.lang = I.lang();
     if (!settings.profiles.some((p) => p.id === settings.profileId)) settings.profileId = settings.profiles[0].id;
+    // the next numbers and the documents made of the backup: a number never goes back, and a document this browser
+    // knows keeps its record
+    const series = S.seriesFromExport(data);
+    const invoiced = S.invoicedFromExport(data);
+    if (store && (Object.keys(series).length || Object.keys(invoiced).length)) {
+      const got = await store.get([SERIES_KEY, INVOICED_KEY]);
+      const savedSeries = objOf(got[SERIES_KEY]);
+      seriesNext = S.mergeSeries(objOf(savedSeries.next), series);
+      invoicedRecords = A.mergeInvoiced(got[INVOICED_KEY], invoiced, todayParts().join('-'));
+      await store.set({ [SERIES_KEY]: Object.assign({}, savedSeries, { next: seriesNext }), [INVOICED_KEY]: invoicedRecords });
+      nextEdited = false;
+    }
     applyTexts();
     render();
     await S.save(settings);

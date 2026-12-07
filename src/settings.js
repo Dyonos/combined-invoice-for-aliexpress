@@ -95,9 +95,42 @@
     else localStorage.setItem(KEY, JSON.stringify(overrides));
   }
 
-  /** Settings backup to a file (companies, texts, language). */
-  function toExport(settings) {
-    return { app: EXPORT_APP, version: 1, settings };
+  /**
+   * Settings backup to a file (companies, texts, language). kept: what the browser keeps apart from the settings and a
+   * new installation needs to go on with the same numbers - the next numbers of the own number series
+   * ({ [year or '']: number }) and the list of documents made (see AliFa.markInvoiced).
+   */
+  function toExport(settings, kept) {
+    const out = { app: EXPORT_APP, version: 1, settings };
+    const series = kept && kept.series && typeof kept.series === 'object' ? kept.series : {};
+    const invoiced = kept && kept.invoiced && typeof kept.invoiced === 'object' ? kept.invoiced : {};
+    if (Object.keys(series).length) out.series = series;
+    if (Object.keys(invoiced).length) out.invoiced = invoiced;
+    return out;
+  }
+
+  /** The next numbers of the own number series in a backup ({} if none); a damaged entry is left out. */
+  function seriesFromExport(data) {
+    const out = {};
+    const s = data && data.app === EXPORT_APP && data.series && typeof data.series === 'object' ? data.series : {};
+    for (const [key, value] of Object.entries(s)) {
+      const n = Number(value);
+      if (/^(\d{4})?$/.test(key) && Number.isInteger(n) && n >= 1 && n < 1e9) out[key] = n;
+    }
+    return out;
+  }
+
+  /** The list of documents made in a backup ({} if none); AliFa.mergeInvoiced checks its records. */
+  function invoicedFromExport(data) {
+    const v = data && data.app === EXPORT_APP ? data.invoiced : null;
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  }
+
+  /** The next numbers of the browser and of a backup together: a number never goes back. */
+  function mergeSeries(next, imported) {
+    const out = Object.assign({}, next);
+    for (const [key, n] of Object.entries(imported || {})) out[key] = Math.max(parseInt(out[key], 10) || 1, n);
+    return out;
   }
 
   // a logo is a small PNG, JPEG or WebP data URL (options.js scales it down)
@@ -125,7 +158,7 @@
     return out;
   }
 
-  const api = { DEFAULTS, load, save, KEY, toExport, fromExport };
+  const api = { DEFAULTS, load, save, KEY, toExport, fromExport, seriesFromExport, invoicedFromExport, mergeSeries };
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.AliFaSettings = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

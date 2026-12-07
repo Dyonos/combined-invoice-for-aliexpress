@@ -2,6 +2,10 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.26.1 - 2026-12-07
+
+- The settings backup also keeps the next numbers of your own number series and the list of documents made. Imported in another browser or after reinstalling the extension, the numbers go on where they were: a number never goes back, and a document the browser already knows keeps its record.
+
 ## 1.26.0 - 2026-12-07
 
 - Document title: "Invoice" stays the default. The settings can switch to neutral titles, "Purchase summary" and "Refund summary" in the invoice language, or to a title of your own.

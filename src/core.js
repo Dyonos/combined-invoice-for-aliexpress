@@ -749,6 +749,14 @@
     return out;
   }
 
+  /**
+   * The list of this browser with the records of a settings backup added (a new installation, another computer).
+   * A document this browser already knows keeps its own record.
+   */
+  function mergeInvoiced(records, imported, today) {
+    return Object.assign(pruneInvoiced(imported, today), pruneInvoiced(records, today));
+  }
+
   /** The list ready for invoicedState: the records and the orders on the documents of each type. */
   function invoicedIndex(records) {
     const byKey = pruneInvoiced(records, '');
@@ -817,6 +825,7 @@
     daysBetween,
     invoicedKey,
     markInvoiced,
+    mergeInvoiced,
     invoicedIndex,
     invoicedState,
     ratingStore,

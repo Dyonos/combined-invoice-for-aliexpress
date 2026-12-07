@@ -55,3 +55,29 @@ test('document defaults: "Invoice", automatic numbers, the company currency on, 
   const back = S.fromExport(JSON.parse(JSON.stringify(S.toExport(s))));
   assert.deepEqual([back.numbering, back.seriesFormat, back.localCurrency, back.signPosting], ['series', 'FA-NNNN', false, '501 / 321']);
 });
+
+test('settings backup carries the next numbers of the own number series and the documents made', () => {
+  const kept = {
+    series: { 2026: 15, '': 4 },
+    invoiced: { 'invoice:8000000000100007': { n: '2026/0014', d: '2026-12-03' } },
+  };
+  const file = JSON.parse(JSON.stringify(S.toExport(S.DEFAULTS, kept)));
+  assert.equal(S.fromExport(file).numbering, 'auto');
+  assert.deepEqual(S.seriesFromExport(file), { 2026: 15, '': 4 });
+  assert.deepEqual(S.invoicedFromExport(file), kept.invoiced);
+  // nothing kept: the file is the same as before
+  const plain = S.toExport(S.DEFAULTS, { series: {}, invoiced: {} });
+  assert.deepEqual(Object.keys(plain), ['app', 'version', 'settings']);
+  assert.deepEqual(Object.keys(S.toExport(S.DEFAULTS)), ['app', 'version', 'settings']);
+  assert.deepEqual([S.seriesFromExport(plain), S.invoicedFromExport(plain)], [{}, {}]);
+  // damaged next numbers and the parts of a file of another app are left out
+  const app = 'combined-invoice-for-aliexpress';
+  assert.deepEqual(S.seriesFromExport({ app, series: { 2025: 0, 26: 5, 2027: 2.5, 2028: '7', x: 3, 2029: 'a' } }), { 2028: 7 });
+  assert.deepEqual(S.seriesFromExport({ app: 'other', series: { 2026: 5 } }), {});
+  assert.deepEqual(S.invoicedFromExport({ app: 'other', invoiced: kept.invoiced }), {});
+  assert.deepEqual(S.invoicedFromExport({ app, invoiced: [1, 2] }), {});
+  // the numbers of the browser and of a backup together: a number never goes back
+  const next = { 2026: 20, '': 2 };
+  assert.deepEqual(S.mergeSeries(next, { 2026: 15, '': 4, 2025: 9 }), { 2026: 20, '': 4, 2025: 9 });
+  assert.deepEqual(next, { 2026: 20, '': 2 });
+});

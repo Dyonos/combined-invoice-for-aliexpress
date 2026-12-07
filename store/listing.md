@@ -39,10 +39,11 @@ MORE
 • An invoice for a single order in one click, also on the order detail page
 • Your logo, and several companies with company ID, tax ID and VAT ID
 • Change quantities, prices and lines right on the invoice: totals and VAT are calculated again
+• For accounting: your own number series (e.g. 2026/0001), amounts also in your company's currency at the ECB rate, prices excl. VAT, signatures and posting
 • Interface and invoice in 17 languages, the invoice language set separately
 
 PRIVACY
-Free, no sign-up. Everything runs in your browser and no data is sent anywhere: no tracking, no ads. Source code: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Free, no sign-up. Everything runs in your browser and none of your data is sent anywhere: no tracking, no ads. Source code: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Not affiliated with AliExpress or Alibaba. You compile the invoice from your own order data; check your local accounting rules for how to use it.
 ```
@@ -76,10 +77,11 @@ AKO TO FUNGUJE
 • Faktúra k jednej objednávke jedným kliknutím, aj na stránke s detailom objednávky
 • Vlastné logo a viac firiem s IČO, DIČ a IČ DPH
 • Úprava množstiev, cien a riadkov priamo na faktúre: súčty a DPH sa prepočítajú
+• Pre účtovníctvo: vlastný číselný rad (napr. 2026/0001), sumy aj v mene štátu firmy podľa kurzu ECB, ceny bez DPH, podpisy a predkontácia
 • Rozhranie aj faktúra v 17 jazykoch, jazyk faktúry sa nastavuje zvlášť
 
 SÚKROMIE
-Zadarmo, bez registrácie. Všetko beží v tvojom prehliadači a nikam sa neposielajú žiadne údaje: žiadne sledovanie, žiadne reklamy. Zdrojový kód: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Zadarmo, bez registrácie. Všetko beží v tvojom prehliadači a nikam sa neposielajú žiadne tvoje údaje: žiadne sledovanie, žiadne reklamy. Zdrojový kód: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Doplnok nie je spojený s AliExpressom ani s Alibabou. Faktúru zostavuješ ty z údajov o svojich objednávkach; v účtovných predpisoch svojej krajiny si over, ako ju použiť.
 ```
@@ -108,10 +110,11 @@ DALŠÍ MOŽNOSTI
 • Faktura k jedné objednávce jedním kliknutím, i na stránce s detailem objednávky
 • Vlastní logo a více firem s IČO, DIČ a DIČ pro DPH
 • Úprava množství, cen a řádků přímo na faktuře: součty a DPH se přepočítají
+• Pro účetnictví: vlastní číselná řada (např. 2026/0001), částky i v měně státu firmy podle kurzu ECB, ceny bez DPH, podpisy a předkontace
 • Rozhraní i faktura v 17 jazycích, jazyk faktury se nastavuje zvlášť
 
 SOUKROMÍ
-Zdarma, bez registrace. Vše běží ve vašem prohlížeči a nikam se neposílají žádná data: žádné sledování, žádné reklamy. Zdrojový kód: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Zdarma, bez registrace. Vše běží ve vašem prohlížeči a nikam se neposílají žádná vaše data: žádné sledování, žádné reklamy. Zdrojový kód: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Doplněk není spojen s AliExpressem ani s Alibabou. Fakturu sestavujete vy z údajů o svých objednávkách; v účetních předpisech své země si ověřte, jak ji použít.
 ```
@@ -140,10 +143,11 @@ TOVÁBBI LEHETŐSÉGEK
 • Számla egyetlen rendelésről egy kattintással, a rendelés részleteinek oldalán is
 • Saját logó és több cég cégazonosítóval, adószámmal és közösségi adószámmal
 • Mennyiségek, árak és sorok módosítása közvetlenül a számlán: a végösszegek és az áfa újraszámolódnak
+• A könyveléshez: saját sorszámozás (pl. 2026/0001), összegek a cég országának pénznemében is EKB-árfolyamon, nettó árak, aláírások és kontírozás
 • Kezelőfelület és számla 17 nyelven, a számla nyelve külön állítható be
 
 ADATVÉDELEM
-Ingyenes, regisztráció nélkül. Minden a böngésződben fut, és a bővítmény semmilyen adatot nem küld sehová: nincs nyomon követés, nincsenek hirdetések. Forráskód: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Ingyenes, regisztráció nélkül. Minden a böngésződben fut, és a bővítmény semmilyen adatodat nem küldi sehová: nincs nyomon követés, nincsenek hirdetések. Forráskód: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 A bővítmény független az AliExpresstől és az Alibabától. A számlát te állítod össze a saját rendeléseid adataiból; az országodban érvényes számviteli szabályokban nézd meg, hogyan használhatod.
 ```
@@ -172,10 +176,11 @@ WIĘCEJ MOŻLIWOŚCI
 • Faktura do jednego zamówienia jednym kliknięciem, także na stronie szczegółów zamówienia
 • Własne logo i kilka firm z numerami REGON, NIP i NIP UE
 • Edycja ilości, cen i wierszy bezpośrednio na fakturze: sumy i VAT są przeliczane ponownie
+• Dla księgowości: własna seria numeracji (np. 2026/0001), kwoty także w walucie kraju firmy według kursu EBC, ceny netto, podpisy i dekretacja
 • Interfejs i faktura w 17 językach, język faktury ustawiany osobno
 
 PRYWATNOŚĆ
-Bezpłatnie, bez rejestracji. Wszystko działa w twojej przeglądarce i żadne dane nie są nigdzie wysyłane: bez śledzenia, bez reklam. Kod źródłowy: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Bezpłatnie, bez rejestracji. Wszystko działa w twojej przeglądarce i żadne twoje dane nie są nigdzie wysyłane: bez śledzenia, bez reklam. Kod źródłowy: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Rozszerzenie nie jest powiązane z AliExpress ani z Alibabą. Fakturę zestawiasz ty na podstawie danych swoich zamówień; sprawdź w przepisach księgowych obowiązujących w twoim kraju, jak z niej korzystać.
 ```
@@ -204,10 +209,11 @@ WEITERE FUNKTIONEN
 • Rechnung für eine einzelne Bestellung mit einem Klick, auch auf der Detailseite der Bestellung
 • Ihr Logo und mehrere Firmen mit Firmen-ID, Steuernummer und USt-IdNr.
 • Mengen, Preise und Zeilen direkt auf der Rechnung ändern: Summen und MwSt. werden neu berechnet
+• Für die Buchhaltung: eigener Nummernkreis (z. B. 2026/0001), Beträge auch in der Währung des Firmenlandes zum EZB-Kurs, Nettopreise, Unterschriften und Kontierung
 • Oberfläche und Rechnung in 17 Sprachen, die Rechnungssprache separat einstellbar
 
 DATENSCHUTZ
-Kostenlos, ohne Registrierung. Alles läuft in Ihrem Browser, Daten werden nirgendwohin gesendet: kein Tracking, keine Werbung. Quellcode: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Kostenlos, ohne Registrierung. Alles läuft in Ihrem Browser, Ihre Daten werden nirgendwohin gesendet: kein Tracking, keine Werbung. Quellcode: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Die Erweiterung steht in keiner Verbindung zu AliExpress oder Alibaba. Die Rechnung stellen Sie selbst aus Ihren eigenen Bestelldaten zusammen; prüfen Sie anhand der in Ihrem Land geltenden Buchführungsvorschriften, wie Sie sie verwenden können.
 ```
@@ -236,10 +242,11 @@ ALTE FUNCȚII
 • Factură pentru o singură comandă cu un singur clic, inclusiv pe pagina cu detaliile comenzii
 • Logoul dumneavoastră și mai multe firme, cu număr de înregistrare, cod fiscal și cod de TVA
 • Modificarea cantităților, prețurilor și rândurilor direct pe factură: totalurile și TVA-ul se recalculează
+• Pentru contabilitate: serie proprie de numerotare (de ex. 2026/0001), sume și în moneda țării firmei la cursul BCE, prețuri fără TVA, semnături și înregistrare contabilă
 • Interfață și factură în 17 limbi, limba facturii se setează separat
 
 CONFIDENȚIALITATE
-Gratuit, fără înregistrare. Totul rulează în browserul dumneavoastră și nu se trimit date nicăieri: fără urmărire, fără reclame. Codul sursă: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratuit, fără înregistrare. Totul rulează în browserul dumneavoastră și datele dumneavoastră nu se trimit nicăieri: fără urmărire, fără reclame. Codul sursă: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Extensia nu este afiliată cu AliExpress sau Alibaba. Factura o întocmiți chiar dumneavoastră, pe baza datelor propriilor comenzi; verificați în regulile contabile locale cum o puteți folosi.
 ```
@@ -268,10 +275,11 @@ MÁS FUNCIONES
 • Factura de un solo pedido con un clic, también en la página de detalles del pedido
 • Tu logotipo y varias empresas con número de empresa, NIF y NIF-IVA
 • Modificar cantidades, precios y líneas directamente en la factura: los totales y el IVA se recalculan
+• Para la contabilidad: serie de numeración propia (p. ej. 2026/0001), importes también en la moneda del país de la empresa al tipo de cambio del BCE, precios sin IVA, firmas y asiento contable
 • Interfaz y factura en 17 idiomas, con el idioma de la factura configurable por separado
 
 PRIVACIDAD
-Gratis y sin registro. Todo se ejecuta en tu navegador y no se envía ningún dato a ninguna parte: sin rastreo, sin anuncios. Código fuente: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratis y sin registro. Todo se ejecuta en tu navegador y tus datos no se envían a ninguna parte: sin rastreo, sin anuncios. Código fuente: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Esta extensión no está vinculada a AliExpress ni a Alibaba. La factura la elaboras tú con los datos de tus propios pedidos; consulta en las normas contables de tu país cómo utilizarla.
 ```
@@ -300,10 +308,11 @@ AUTRES FONCTIONNALITÉS
 • Facture d’une seule commande en un clic, également sur la page de détail de la commande
 • Votre logo et plusieurs sociétés avec numéro d’entreprise, numéro fiscal et numéro de TVA
 • Modification des quantités, des prix et des lignes directement sur la facture : les totaux et la TVA sont recalculés
+• Pour la comptabilité : série de numérotation personnalisée (p. ex. 2026/0001), montants aussi dans la devise du pays de la société au taux de change de la BCE, prix HT, signatures et imputation comptable
 • Interface et facture en 17 langues, avec une langue de facture réglable séparément
 
 CONFIDENTIALITÉ
-Gratuit, sans inscription. Tout s’exécute dans votre navigateur et aucune donnée n’est envoyée nulle part : pas de pistage, pas de publicité. Code source : https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratuit, sans inscription. Tout s’exécute dans votre navigateur et aucune de vos données n’est envoyée nulle part : pas de pistage, pas de publicité. Code source : https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Cette extension n’est affiliée ni à AliExpress ni à Alibaba. La facture est établie par vos soins à partir des données de vos propres commandes ; consultez les règles comptables de votre pays pour savoir comment l’utiliser.
 ```
@@ -332,10 +341,11 @@ MAIS FUNCIONALIDADES
 • Fatura de uma só encomenda com um clique, também na página de detalhes da encomenda
 • O seu logótipo e várias empresas com número de empresa, NIF e número de IVA
 • Alterar quantidades, preços e linhas diretamente na fatura: os totais e o IVA são recalculados
+• Para a contabilidade: série de numeração própria (p. ex. 2026/0001), valores também na moeda do país da empresa à taxa de câmbio do BCE, preços sem IVA, assinaturas e lançamento contabilístico
 • Interface e fatura em 17 idiomas, com o idioma da fatura definido à parte
 
 PRIVACIDADE
-Gratuito e sem registo. Tudo funciona no seu navegador e não são enviados dados para lado nenhum: sem rastreio, sem anúncios. Código-fonte: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratuito e sem registo. Tudo funciona no seu navegador e os seus dados não são enviados para lado nenhum: sem rastreio, sem anúncios. Código-fonte: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Esta extensão não está associada ao AliExpress nem ao Alibaba. A fatura é elaborada por si a partir dos dados das suas próprias encomendas; consulte as regras contabilísticas do seu país para saber como a utilizar.
 ```
@@ -364,10 +374,11 @@ Esta extensão não está associada ao AliExpress nem ao Alibaba. A fatura é el
 • Счёт для одного заказа в один клик, в том числе на странице заказа
 • Ваш логотип и несколько компаний с регистрационным номером, налоговым номером и номером плательщика НДС
 • Изменение количества, цен и строк прямо в счёте: итоги и НДС пересчитываются
+• Для бухгалтерии: своя нумерация (например 2026/0001), суммы также в валюте страны компании по курсу ЕЦБ, цены без НДС, подписи и бухгалтерская проводка
 • Интерфейс и счёт на 17 языках, язык счёта настраивается отдельно
 
 КОНФИДЕНЦИАЛЬНОСТЬ
-Бесплатно, без регистрации. Всё работает в вашем браузере, и никакие данные никуда не отправляются: без отслеживания, без рекламы. Исходный код: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Бесплатно, без регистрации. Всё работает в вашем браузере, и ваши данные никуда не отправляются: без отслеживания, без рекламы. Исходный код: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Расширение не связано ни с AliExpress, ни с Alibaba. Счёт вы составляете сами из данных своих заказов; как его использовать, уточните в правилах бухгалтерского учёта своей страны.
 ```
@@ -396,10 +407,11 @@ ALTRE FUNZIONALITÀ
 • Fattura di un singolo ordine con un clic, anche dalla pagina di dettaglio dell’ordine
 • Il tuo logo e più aziende con numero di registro imprese, codice fiscale e partita IVA
 • Modifica di quantità, prezzi e righe direttamente in fattura: i totali e l’IVA vengono ricalcolati
+• Per la contabilità: serie di numerazione personalizzata (ad es. 2026/0001), importi anche nella valuta del Paese dell’azienda al tasso di cambio BCE, prezzi IVA esclusa, firme e registrazione contabile
 • Interfaccia e fattura in 17 lingue, con la lingua della fattura impostabile a parte
 
 PRIVACY
-Gratis e senza registrazione. Tutto avviene nel tuo browser e nessun dato viene inviato da nessuna parte: niente tracciamento, niente pubblicità. Codice sorgente: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratis e senza registrazione. Tutto avviene nel tuo browser e i tuoi dati non vengono inviati da nessuna parte: niente tracciamento, niente pubblicità. Codice sorgente: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Questa estensione non è affiliata ad AliExpress né ad Alibaba. La fattura la compili tu con i dati dei tuoi ordini; verifica le norme del tuo Paese per sapere come utilizzarla.
 ```
@@ -428,10 +440,11 @@ MEER FUNCTIES
 • Met één klik een factuur voor één bestelling, ook op de pagina met de bestelgegevens
 • Je logo en meerdere bedrijven met KvK-nummer, fiscaal nummer en btw-id
 • Aantallen, prijzen en regels direct op de factuur aanpassen: de totalen en de btw worden opnieuw berekend
+• Voor de boekhouding: eigen nummerreeks (bijv. 2026/0001), bedragen ook in de valuta van het land van het bedrijf tegen de ECB-wisselkoers, prijzen excl. btw, handtekeningen en boeking
 • Interface en factuur in 17 talen, de taal van de factuur stel je apart in
 
 PRIVACY
-Gratis, geen registratie nodig. Alles gebeurt in je browser en er worden nergens gegevens naartoe gestuurd: geen tracking, geen advertenties. Broncode: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Gratis, geen registratie nodig. Alles gebeurt in je browser en je gegevens worden nergens naartoe gestuurd: geen tracking, geen advertenties. Broncode: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Deze extensie is niet verbonden aan AliExpress of Alibaba. Je stelt de factuur zelf samen uit de gegevens van je eigen bestellingen; controleer in de regels van je land hoe je die mag gebruiken.
 ```
@@ -460,10 +473,11 @@ DAHA FAZLASI
 • Tek bir sipariş için tek tıkla fatura, sipariş ayrıntıları sayfasında da
 • Logonuz ve sicil, vergi ve KDV numaralarıyla birden fazla firma
 • Miktarları, fiyatları ve satırları doğrudan fatura üzerinde düzenleme: toplamlar ve KDV yeniden hesaplanır
+• Muhasebe için: özel numara serisi (örneğin 2026/0001), tutarlar AMB kuruyla şirketin ülkesinin para biriminde de, KDV hariç fiyatlar, imzalar ve muhasebe kaydı
 • 17 dilde arayüz ve fatura, fatura dili ayrı olarak ayarlanır
 
 GİZLİLİK
-Ücretsiz, kayıt gerekmez. Her şey tarayıcınızda çalışır ve hiçbir yere veri gönderilmez: izleme yok, reklam yok. Kaynak kodu: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Ücretsiz, kayıt gerekmez. Her şey tarayıcınızda çalışır ve verileriniz hiçbir yere gönderilmez: izleme yok, reklam yok. Kaynak kodu: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Bu uzantının AliExpress veya Alibaba ile bir bağlantısı yoktur. Faturayı kendi sipariş verilerinizden siz derlersiniz; nasıl kullanabileceğiniz konusunda ülkenizin muhasebe kurallarını kontrol edin.
 ```
@@ -492,10 +506,11 @@ Bu uzantının AliExpress veya Alibaba ile bir bağlantısı yoktur. Faturayı k
 • Рахунок для одного замовлення одним кліком, зокрема на сторінці замовлення
 • Ваш логотип і кілька компаній із реєстраційним номером, податковим номером і номером платника ПДВ
 • Зміна кількості, цін і рядків безпосередньо в рахунку: підсумки й ПДВ перераховуються
+• Для бухгалтерії: власна нумерація (наприклад 2026/0001), суми також у валюті країни компанії за курсом ЄЦБ, ціни без ПДВ, підписи та бухгалтерське проведення
 • Інтерфейс і рахунок 17 мовами, мова рахунку налаштовується окремо
 
 КОНФІДЕНЦІЙНІСТЬ
-Безкоштовно, без реєстрації. Усе працює у вашому браузері, і жодні дані нікуди не надсилаються: без відстеження, без реклами. Вихідний код: https://github.com/Dyonos/combined-invoice-for-aliexpress
+Безкоштовно, без реєстрації. Усе працює у вашому браузері, і ваші дані нікуди не надсилаються: без відстеження, без реклами. Вихідний код: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 Розширення не пов’язане з AliExpress чи Alibaba. Рахунок ви складаєте самі з даних своїх замовлень; як його використовувати, перевірте в правилах бухгалтерського обліку своєї країни.
 ```
@@ -524,10 +539,11 @@ AliExpressで購入した商品の請求書が必要ですか？銀行の支払�
 • 1件の注文の請求書をワンクリックで作成（注文詳細ページからも可能）
 • 自社のロゴを表示、複数の会社を登録可能（法人番号、納税者番号、VAT登録番号）
 • 数量、価格、明細行を請求書上で直接編集：合計と付加価値税は自動で再計算
+• 経理向け：独自の連番（例：2026/0001）、ECBの為替レートによる会社所在国の通貨での金額表示、税抜価格、署名と仕訳
 • 画面表示と請求書は17言語に対応、請求書の言語は別に設定可能
 
 【プライバシー】
-無料、登録不要。すべての処理はブラウザ内で行われ、データはどこにも送信されません。トラッキングなし、広告なし。ソースコード：https://github.com/Dyonos/combined-invoice-for-aliexpress
+無料、登録不要。すべての処理はブラウザ内で行われ、あなたのデータはどこにも送信されません。トラッキングなし、広告なし。ソースコード：https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 この拡張機能は、AliExpressおよびAlibabaとは提携していません。請求書は、お客様がご自分の注文データをもとに作成するものです。使い方については、お住まいの国の会計ルールをご確認ください。
 ```
@@ -556,10 +572,11 @@ AliExpress에서 구매한 상품의 인보이스가 필요하신가요? 은행 
 • 클릭 한 번으로 주문 하나의 인보이스 생성(주문 상세 페이지에서도 가능)
 • 회사 로고와 여러 회사 등록(회사 등록번호, 납세자 번호, 부가세 등록번호 포함)
 • 수량, 가격, 행을 인보이스에서 바로 수정: 합계와 부가세 자동 재계산
+• 회계용: 자체 일련번호(예: 2026/0001), ECB 환율로 회사 소재국 통화 금액 표시, 부가세 제외 가격, 서명 및 분개
 • 화면과 인보이스 모두 17개 언어 지원, 인보이스 언어는 별도로 설정
 
 [개인정보 보호]
-무료, 가입 불필요. 모든 작업은 브라우저 안에서 이루어지며 어떤 데이터도 외부로 전송되지 않습니다: 추적 없음, 광고 없음. 소스 코드: https://github.com/Dyonos/combined-invoice-for-aliexpress
+무료, 가입 불필요. 모든 작업은 브라우저 안에서 이루어지며 사용자의 데이터는 외부로 전송되지 않습니다: 추적 없음, 광고 없음. 소스 코드: https://github.com/Dyonos/combined-invoice-for-aliexpress
 
 이 확장 프로그램은 AliExpress 또는 Alibaba와 제휴 관계가 없습니다. 인보이스는 본인의 주문 데이터를 바탕으로 사용자가 직접 작성하는 것이므로, 인보이스를 어떻게 사용할 수 있는지는 거주 국가의 회계 규정을 확인하세요.
 ```

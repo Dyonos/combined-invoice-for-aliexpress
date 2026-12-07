@@ -207,6 +207,12 @@ const EDITED_DRAFT = Object.assign({}, FIXTURES.demoDraft, {
 const withDraft = (html, draft) => html.replace('<script src="core.js"></script>',
   `<script>window.ALIFA_DEMO = ${JSON.stringify(draft)};</script>\n  <script src="core.js"></script>`);
 
+// the settings page scrolled to the document options (title, own number series, amounts in the company's currency);
+// the body scrolls, not the window: a scrolled window stayed blank in the picture
+const atDocumentOptions = (html) => html.replace('</body>', `<style>html { height: 100%; overflow: hidden; } body { height: 100%; overflow: auto; }</style>
+<script>setTimeout(() => { document.body.scrollTop = document.querySelector('[data-i18n="opt.invoice"]').offsetTop - 24; }, 1500);</script>
+</body>`);
+
 // the pages of several payments at once and of the invoices for a month: no order ticked
 const BATCH_PAGE = { orders: ORDERS.map((o) => Object.assign({}, o, { pick: false })), bankCents: null, batch: BATCH_DEMO };
 const MONTH_PAGE = { orders: MONTH_ORDERS, bankCents: null, month: MONTH_DEMO.month, invoiced: MONTH_DEMO.invoiced };
@@ -216,7 +222,7 @@ const JOBS = [
   { name: 'screenshots/2-invoice-en.png', file: '_shot-2.html', html: withDraft(page('invoice.html', Object.assign({}, DEMO, { lang: 'en' })), EDITED_DRAFT), size: '1280,800' },
   { name: 'screenshots/3-month-en.png', file: '_shot-3.html', html: ordersPage(Object.assign({}, DEMO, { lang: 'en' }), MONTH_PAGE), size: '1280,800' },
   { name: 'screenshots/4-invoice-de-allocated.png', file: '_shot-4.html', html: page('invoice.html', Object.assign({}, DEMO, { lang: 'de', invoiceLang: 'de', mode: 'allocated' })), size: '1280,800' },
-  { name: 'screenshots/5-settings-en.png', file: '_shot-5.html', html: page('options.html', Object.assign({}, DEMO, { lang: 'en' })), size: '1280,800' },
+  { name: 'screenshots/5-settings-en.png', file: '_shot-5.html', html: atDocumentOptions(page('options.html', Object.assign({}, DEMO, { lang: 'en', numbering: 'series' }))), size: '1280,800' },
   { name: 'promo-440x280.png', file: '_promo.html', html: PROMO, size: '440,280' },
 ];
 
