@@ -1,7 +1,7 @@
 // Chrome Web Store screenshots with made-up data: node tools/make-store-images.js
 // -> store/screenshots/*.png (1280 x 800) and store/promo-440x280.png
 // Pictures for the website: node tools/make-store-images.js --site
-// -> docs/img/<language>-orders.png, -invoice.png and -batch.png (1280 x 800), the panel and the invoice in that language
+// -> docs/img/<language>-orders.png, -invoice.png, -batch.png and -month.png (1280 x 800), the panel and the invoice in that language
 // Needs Google Chrome (CHROME_PATH or the default path on Windows). Opens the extension pages
 // in preview mode (test/fixtures) with the settings put into localStorage.
 'use strict';
@@ -15,6 +15,8 @@ const SRC = path.join(ROOT, 'src');
 const OUT = path.join(ROOT, 'store');
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8')).version;
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const A = require(path.join(SRC, 'core.js'));
+const FIXTURES = require(path.join(ROOT, 'test/fixtures/receipts.js'));
 
 const DEMO = {
   profileId: 'demo',
@@ -60,9 +62,57 @@ const BATCH_DEMO = {
   ],
 };
 
-function ordersPage(settings, orders = ORDERS, bankCents = 3770, batch = null) {
+// Invoices for a month: November 2026 of the test data (test/fixtures/receipts.js) loaded in the panel and checked
+// against the bank statement, kept the way the panel keeps it in the tab. The invoice of the 5 Nov payment was made
+// before, so it is not ticked. On the page the newest orders of the list in early December.
+const MONTH_ORDERS = [
+  { id: '8000000000700007', status: 'Awaiting shipment', date: 'Dec 2, 2026', store: 'Example Light Store', title: 'Motion sensor night light', variant: '1PCS', price: '€12.90', qty: 1, total: '€12.90', icon: '💡' },
+  { id: '8000000000620007', status: 'Awaiting payment', date: 'Nov 30, 2026', store: 'Example Tools Store', title: 'Cable ties, 200 pcs', variant: '1PCS', price: '€3.20', qty: 1, total: '€3.20', icon: '🧷' },
+  { id: '8000000000600007', status: 'Awaiting shipment', date: 'Nov 30, 2026', store: 'Example Battery Store', title: 'USB battery charger for 18650', variant: '1PCS', price: '€9.99', qty: 1, total: '€9.99', icon: '🔋' },
+  { id: '8000000000560007', status: 'Awaiting shipment', date: 'Nov 30, 2026', store: 'Example Parts Store', title: 'HEPA filter for robot vacuum, 2 pcs', variant: '1PCS', price: '€20.00', qty: 1, total: '€20.00', icon: '🧹' },
+  { id: '8000000000540007', status: 'Awaiting shipment', date: 'Nov 30, 2026', store: 'Example Garden Store', title: 'Drip irrigation kit', variant: '1PCS', price: '€25.00', qty: 1, total: '€25.00', icon: '💧' },
+];
+
+function monthDemo() {
+  const listed = new Map(FIXTURES.monthList.filter((o) => !o.skipped).map((o) => [o.id, o]));
+  const orders = {};
+  for (const raw of FIXTURES.monthReceipts) {
+    const n = A.normalizeReceipt(raw, raw.orderId);
+    if (!/^2026-11-/.test(n.paidDate || '')) continue;
+    const o = listed.get(raw.orderId);
+    orders[raw.orderId] = {
+      id: raw.orderId, date: n.paidDate, cents: n.paidCents, total: n.totalCents, listCents: o ? n.totalCents : null,
+      currency: n.currency, store: n.sellers.join(', '), status: o ? o.status : '', refund: n.refund ? n.refund.cents : 0, auto: !o,
+    };
+  }
+  const groups = A.groupPayments(Object.values(orders), 'payment');
+  const made = groups.find((g) => g.date === '2026-11-05').orders.map((o) => o.id);
+  return {
+    month: {
+      pick: '2026-11', from: '', to: '', mode: 'payment', statement: FIXTURES.monthStatement, open: true,
+      loaded: { from: '2026-11-01', to: '2026-11-30', period: '2026-11', custom: false, mode: 'payment' },
+      orders,
+      rows: groups.map((g) => {
+        const ids = g.orders.map((o) => o.id);
+        return { ids, on: ids.join() !== made.join(), credit: true };
+      }),
+    },
+    invoiced: A.markInvoiced({}, [{ type: 'invoice', orderIds: made, number: 'AE-20261105-1386' }], '2026-11-05'),
+  };
+}
+const MONTH_DEMO = monthDemo();
+
+/**
+ * The "My orders" page with the panel. orders: the cards on the page (pick: ticked), bankCents: the bank amount,
+ * batch: several payments at once (the panel scrolled to the bottom), month: invoices for a month and invoiced:
+ * the documents made before (the panel scrolled to the month).
+ */
+function ordersPage(settings, { orders = ORDERS, bankCents = 3770, batch = null, month = null, invoiced = null } = {}) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   const selection = { orders: orders.filter((o) => o.pick).map((o) => ({ id: o.id })), extra: [], bankCents, bankDate: null };
+  // chrome.storage.local of the extension: the settings, and the documents made before
+  const stored = invoiced ? { 'alifa.settings': settings, 'alifa.invoiced': invoiced } : null;
+  const scroll = batch ? 'p.scrollHeight' : month ? "p.querySelector('.alifa-month').offsetTop - 6" : '';
   const cards = orders.map((o) => `
   <div class="order-item">
     <div class="order-item-header">
@@ -91,7 +141,7 @@ function ordersPage(settings, orders = ORDERS, bankCents = 3770, batch = null) {
   body { background: #f2f3f5; color: #191919; font: 14px/1.4 "Segoe UI", Roboto, Arial, sans-serif; }
   .top { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 40px; background: #fff; border-bottom: 1px solid #e6e6e6; color: #666; }
   .top b { color: #191919; }
-  .wrap { width: 860px; margin: 16px 0 0 40px; }
+  .wrap { width: ${month ? 800 : 860}px; margin: 16px 0 0 40px; } /* the panel is wider with the payments of a month */
   h1 { margin: 0 0 8px; font-size: 22px; }
   .tabs { display: flex; gap: 26px; margin-bottom: 12px; border-bottom: 1px solid #e3e3e3; color: #666; }
   .tabs span { padding-bottom: 9px; }
@@ -115,8 +165,11 @@ function ordersPage(settings, orders = ORDERS, bankCents = 3770, batch = null) {
   localStorage.setItem('alifa.settings', ${JSON.stringify(JSON.stringify(settings))});
   sessionStorage.setItem('alifa.selection', ${JSON.stringify(JSON.stringify(selection))});
   ${batch ? `sessionStorage.setItem('alifa.batch', ${JSON.stringify(JSON.stringify(batch))});` : ''}
+  ${month ? `sessionStorage.setItem('alifa.month', ${JSON.stringify(JSON.stringify(month))});` : ''}
   window.chrome = window.chrome || {};
   window.chrome.runtime = { getManifest: () => ({ version: ${JSON.stringify(VERSION)} }) };
+  ${stored ? `const stored = ${JSON.stringify(stored)};
+  window.chrome.storage = { local: { get: async (key) => ({ [key]: stored[key] }) }, onChanged: { addListener() {} } };` : ''}
 </script>
 </head><body>
 <div class="top">Account &rsaquo; <b>My orders</b></div>
@@ -129,7 +182,7 @@ function ordersPage(settings, orders = ORDERS, bankCents = 3770, batch = null) {
 <script src="settings.js"></script>
 <script src="i18n.js"></script>
 <script src="orders.js"></script>
-${batch ? "<script>setTimeout(() => { const p = document.getElementById('alifa-panel'); if (p) p.scrollTop = p.scrollHeight; }, 1500);</script>" : ''}
+${scroll ? `<script>setTimeout(() => { const p = document.getElementById('alifa-panel'); if (p) p.scrollTop = ${scroll}; }, 1500);</script>` : ''}
 </body></html>`;
 }
 
@@ -148,18 +201,22 @@ const PROMO = `<!doctype html><html><head><meta charset="utf-8"><style>
 
 // the invoice with a change typed on it: one lot of the first order as 2 pieces at half the price, so the total
 // still matches the bank amount
-const EDITED_DRAFT = Object.assign({}, require(path.join(ROOT, 'test/fixtures/receipts.js')).demoDraft, {
+const EDITED_DRAFT = Object.assign({}, FIXTURES.demoDraft, {
   edited: { names: {}, numbers: {}, changes: { '1000000000010001': { items: { 0: { qty: 2, unitCents: 408 } } } } },
 });
 const withDraft = (html, draft) => html.replace('<script src="core.js"></script>',
   `<script>window.ALIFA_DEMO = ${JSON.stringify(draft)};</script>\n  <script src="core.js"></script>`);
 
+// the pages of several payments at once and of the invoices for a month: no order ticked
+const BATCH_PAGE = { orders: ORDERS.map((o) => Object.assign({}, o, { pick: false })), bankCents: null, batch: BATCH_DEMO };
+const MONTH_PAGE = { orders: MONTH_ORDERS, bankCents: null, month: MONTH_DEMO.month, invoiced: MONTH_DEMO.invoiced };
+
 const JOBS = [
   { name: 'screenshots/1-orders-en.png', file: '_shot-1.html', html: ordersPage(Object.assign({}, DEMO, { lang: 'en' })), size: '1280,800' },
   { name: 'screenshots/2-invoice-en.png', file: '_shot-2.html', html: withDraft(page('invoice.html', Object.assign({}, DEMO, { lang: 'en' })), EDITED_DRAFT), size: '1280,800' },
-  { name: 'screenshots/3-invoice-de-allocated.png', file: '_shot-3.html', html: page('invoice.html', Object.assign({}, DEMO, { lang: 'de', invoiceLang: 'de', mode: 'allocated' })), size: '1280,800' },
-  { name: 'screenshots/4-settings-en.png', file: '_shot-4.html', html: page('options.html', Object.assign({}, DEMO, { lang: 'en' })), size: '1280,800' },
-  { name: 'screenshots/5-batch-en.png', file: '_shot-5.html', html: ordersPage(Object.assign({}, DEMO, { lang: 'en' }), ORDERS.map((o) => Object.assign({}, o, { pick: false })), null, BATCH_DEMO), size: '1280,800' },
+  { name: 'screenshots/3-month-en.png', file: '_shot-3.html', html: ordersPage(Object.assign({}, DEMO, { lang: 'en' }), MONTH_PAGE), size: '1280,800' },
+  { name: 'screenshots/4-invoice-de-allocated.png', file: '_shot-4.html', html: page('invoice.html', Object.assign({}, DEMO, { lang: 'de', invoiceLang: 'de', mode: 'allocated' })), size: '1280,800' },
+  { name: 'screenshots/5-settings-en.png', file: '_shot-5.html', html: page('options.html', Object.assign({}, DEMO, { lang: 'en' })), size: '1280,800' },
   { name: 'promo-440x280.png', file: '_promo.html', html: PROMO, size: '440,280' },
 ];
 
@@ -170,7 +227,8 @@ const SITE_JOBS = SITE_LANGS.flatMap((lang) => {
   return [
     { name: `${lang}-orders.png`, file: `_site-${lang}-1.html`, html: ordersPage(settings), size: '1280,800' },
     { name: `${lang}-invoice.png`, file: `_site-${lang}-2.html`, html: withDraft(page('invoice.html', settings), EDITED_DRAFT), size: '1280,800' },
-    { name: `${lang}-batch.png`, file: `_site-${lang}-3.html`, html: ordersPage(settings, ORDERS.map((o) => Object.assign({}, o, { pick: false })), null, BATCH_DEMO), size: '1280,800' },
+    { name: `${lang}-batch.png`, file: `_site-${lang}-3.html`, html: ordersPage(settings, BATCH_PAGE), size: '1280,800' },
+    { name: `${lang}-month.png`, file: `_site-${lang}-4.html`, html: ordersPage(settings, MONTH_PAGE), size: '1280,800' },
   ];
 });
 

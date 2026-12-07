@@ -38,6 +38,7 @@ const TEXTS = {
       orders: 'The panel on the AliExpress My orders page: three orders ticked, the bank amount €37.70 and the message that the total matches.',
       invoice: 'The invoice made from the three orders, with the panel on the left and a green check that the total matches the bank amount.',
       batch: 'Several payments at once: three lines from a bank statement, each with the orders found for it.',
+      month: 'Invoices for a month: the November payments checked against the bank statement, one of them already invoiced, and the button to save each invoice as a PDF.',
     },
     home: {
       title: 'One AliExpress invoice for several orders - Combined Invoice',
@@ -134,6 +135,7 @@ const TEXTS = {
       orders: 'Panel na stránke Moje objednávky na AliExpresse: tri zaškrtnuté objednávky, suma z banky 37,70 € a správa, že súčet sedí.',
       invoice: 'Faktúra z troch objednávok s panelom vľavo a zelenou kontrolou, že súčet sedí so sumou z banky.',
       batch: 'Viac platieb naraz: tri riadky z výpisu z banky a ku každému nájdené objednávky.',
+      month: 'Faktúry za mesiac: novembrové platby skontrolované s výpisom z banky, jedna z nich už s faktúrou, a tlačidlo na uloženie každej faktúry ako PDF.',
     },
     home: {
       title: 'Jedna faktúra za viac objednávok z AliExpressu - Súhrnná faktúra',
@@ -230,6 +232,7 @@ const TEXTS = {
       orders: 'Panel na stránce Moje objednávky na AliExpressu: tři zaškrtnuté objednávky, částka z banky 37,70 € a zpráva, že součet sedí.',
       invoice: 'Faktura ze tří objednávek s panelem vlevo a zelenou kontrolou, že součet sedí s částkou z banky.',
       batch: 'Více plateb najednou: tři řádky z výpisu z banky a ke každému nalezené objednávky.',
+      month: 'Faktury za měsíc: listopadové platby zkontrolované podle výpisu z banky, jedna z nich už s fakturou, a tlačítko pro uložení každé faktury jako PDF.',
     },
     home: {
       title: 'Jedna faktura za více objednávek z AliExpressu - Souhrnná faktura',
@@ -326,6 +329,7 @@ const TEXTS = {
       orders: 'Das Panel auf der AliExpress-Seite „Meine Bestellungen“: drei angehakte Bestellungen, der Bankbetrag 37,70 € und die Meldung, dass die Summe stimmt.',
       invoice: 'Die Rechnung aus den drei Bestellungen mit dem Panel links und einem grünen Haken, dass die Summe zum Bankbetrag passt.',
       batch: 'Mehrere Zahlungen auf einmal: drei Zeilen aus dem Kontoauszug, jeweils mit den gefundenen Bestellungen.',
+      month: 'Rechnungen für einen Monat: die Zahlungen im November, mit dem Kontoauszug abgeglichen, eine davon bereits mit Rechnung, und die Schaltfläche zum Speichern jeder Rechnung als PDF.',
     },
     home: {
       title: 'Eine Rechnung für mehrere AliExpress-Bestellungen - Sammelrechnung',
@@ -422,6 +426,7 @@ const TEXTS = {
       orders: 'Panel na stronie Moje zamówienia na AliExpress: trzy zaznaczone zamówienia, kwota z banku 37,70 € i komunikat, że suma się zgadza.',
       invoice: 'Faktura z trzech zamówień z panelem po lewej i zielonym potwierdzeniem, że suma zgadza się z kwotą z banku.',
       batch: 'Kilka płatności naraz: trzy wiersze z wyciągu z banku, przy każdym znalezione zamówienia.',
+      month: 'Faktury za miesiąc: listopadowe płatności porównane z wyciągiem z banku, jedna z nich już z fakturą, i przycisk do zapisania każdej faktury jako PDF.',
     },
     home: {
       title: 'Jedna faktura za kilka zamówień z AliExpress - Zbiorcza faktura',
@@ -709,6 +714,7 @@ function guide(lang) {
       ${g.tips.map((tip) => `<li>${tip}</li>`).join('\n      ')}
     </ul>
     ${figure(lang, base, 'batch')}
+    ${figure(lang, base, 'month')}
 
     <h2>${t.home.faqTitle}</h2>
     ${faqList(g.faq)}
