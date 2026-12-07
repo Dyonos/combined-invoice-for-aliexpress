@@ -3,7 +3,7 @@
     "message": "AliExpress için Birleşik Fatura"
   },
   "extDescription": {
-    "message": "AliExpress faturası: bir veya birden fazla sipariş için, toplamı banka ödemesiyle eşleşen tek bir fatura (PDF, CSV veya ISDOC)."
+    "message": "Banka ödemenizle kuruşu kuruşuna eşleşen AliExpress faturası: bir ya da birkaç sipariş veya bütün bir ay için. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "AliExpress için Birleşik Fatura - Siparişlerim sayfasını aç"

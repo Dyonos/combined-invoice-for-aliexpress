@@ -60,7 +60,7 @@ const TEXTS = {
       featuresTitle: 'What your bookkeeping needs',
       features: [
         ['Several payments at once', 'Paste amounts and dates from your bank statement, one payment per line, and get one invoice per payment.'],
-        ['One PDF for many invoices', 'All invoices of several payments or of a whole period in one PDF, each starting on a new page.'],
+        ['Invoices for a month', 'All orders of a month at once: one invoice per payment, credit notes for refunds and a check against your bank statement, each invoice in a PDF of its own.'],
         ['CSV and ISDOC export', 'A table for Excel, or ISDOC electronic invoices that Czech and Slovak accounting software imports.'],
         ['Credit notes', 'Refunded orders get a credit note made from the same receipts.'],
         ['Changes on the invoice', 'Change a quantity, a price or a fee, or add a line by hand. Totals and VAT are calculated again.'],
@@ -108,7 +108,7 @@ const TEXTS = {
         `<b>An order is missing from the list.</b> AliExpress sometimes leaves orders out of the list. Type the order number from the confirmation e-mail under ${u('panel.missing')} and click ${u('panel.add')}. With a payment date, the extension also fills in such orders by itself.`,
         `<b>Money came back.</b> When an order was refunded, the invoice page switches to a ${u('inv.typeCredit')}.`,
         `<b>Just one order.</b> Click ${u('pick.one')} next to the order, or ${u('detail.create')} on its detail page.`,
-        `<b>A whole period.</b> Under ${u('batch.title')} you can also load all orders of a period and get one invoice per day or per order.`,
+        `<b>Invoices for a month.</b> Open ${u('month.title')}, choose the month and click ${u('month.load')}. The extension puts the orders of each payment on one invoice and makes credit notes for refunds. Paste the lines of your bank statement to check every payment, then click ${u('inv.saveEach')}: the print window opens for each invoice in turn and every PDF gets a name by its date. One invoice per day or per order and a custom period are options there too.`,
         '<b>Language of the invoice.</b> The invoice can be in any of 17 languages. You choose it in the settings, separately from the panel.',
       ],
       faq: [
@@ -156,7 +156,7 @@ const TEXTS = {
       featuresTitle: 'Všetko, čo potrebuje účtovníctvo',
       features: [
         ['Viac platieb naraz', 'Vložte sumy a dátumy z výpisu, jednu platbu na riadok, a ku každej platbe dostanete jednu faktúru.'],
-        ['Jedno PDF pre veľa faktúr', 'Všetky faktúry viacerých platieb alebo celého obdobia v jednom PDF, každá na novej strane.'],
+        ['Faktúry za mesiac', 'Všetky objednávky mesiaca naraz: jedna faktúra na platbu, dobropisy k vráteným peniazom a kontrola s výpisom z banky, každá faktúra v samostatnom PDF.'],
         ['Export do CSV a ISDOC', 'Tabuľka pre Excel alebo elektronické faktúry ISDOC, ktoré načíta český a slovenský účtovný softvér.'],
         ['Dobropisy', 'Vrátené objednávky dostanú dobropis z tých istých účteniek.'],
         ['Úpravy na faktúre', 'Zmeňte množstvo, cenu alebo poplatok, prípadne pridajte riadok ručne. Súčty a DPH sa prepočítajú.'],
@@ -204,7 +204,7 @@ const TEXTS = {
         `<b>Objednávka v zozname chýba.</b> AliExpress niekedy objednávky v zozname vynechá. Číslo objednávky z potvrdzujúceho e-mailu zadajte do poľa ${u('panel.missing')} a kliknite na ${u('panel.add')}. S dátumom platby doplnok také objednávky doplní aj sám.`,
         `<b>Peniaze sa vrátili.</b> Keď vám za objednávku vrátili peniaze, stránka faktúry sa prepne na ${u('inv.typeCredit')}.`,
         `<b>Len jedna objednávka.</b> Kliknite na ${u('pick.one')} pri objednávke alebo na ${u('detail.create')} na jej detaile.`,
-        `<b>Celé obdobie.</b> V časti ${u('batch.title')} môžete načítať aj všetky objednávky za obdobie a dostať jednu faktúru za deň alebo za objednávku.`,
+        `<b>Faktúry za mesiac.</b> Otvorte ${u('month.title')}, vyberte mesiac a kliknite na ${u('month.load')}. Doplnok dá objednávky každej platby na jednu faktúru a k vráteným peniazom pripraví dobropisy. Vložte riadky z výpisu z banky, aby skontroloval každú platbu, a potom kliknite na ${u('inv.saveEach')}: tlačové okno sa otvorí postupne pre každú faktúru a každé PDF dostane názov podľa dátumu. Jedna faktúra na deň alebo na objednávku a vlastné obdobie sú tam tiež.`,
         '<b>Jazyk faktúry.</b> Faktúra môže byť v ktoromkoľvek zo 17 jazykov. Vyberiete ho v nastaveniach, nezávisle od panela.',
       ],
       faq: [
@@ -252,7 +252,7 @@ const TEXTS = {
       featuresTitle: 'Vše, co potřebuje účetnictví',
       features: [
         ['Více plateb najednou', 'Vložte částky a data z výpisu, jednu platbu na řádek, a ke každé platbě dostanete jednu fakturu.'],
-        ['Jedno PDF pro mnoho faktur', 'Všechny faktury více plateb nebo celého období v jednom PDF, každá na nové straně.'],
+        ['Faktury za měsíc', 'Všechny objednávky měsíce najednou: jedna faktura na platbu, dobropisy k vráceným penězům a kontrola s výpisem z banky, každá faktura v samostatném PDF.'],
         ['Export do CSV a ISDOC', 'Tabulka pro Excel nebo elektronické faktury ISDOC, které načte český a slovenský účetní software.'],
         ['Dobropisy', 'Vrácené objednávky dostanou dobropis ze stejných účtenek.'],
         ['Úpravy na faktuře', 'Změňte množství, cenu nebo poplatek, případně přidejte řádek ručně. Součty a DPH se přepočítají.'],
@@ -300,7 +300,7 @@ const TEXTS = {
         `<b>Objednávka v seznamu chybí.</b> AliExpress někdy objednávky v seznamu vynechá. Číslo objednávky z potvrzovacího e-mailu zadejte do pole ${u('panel.missing')} a klikněte na ${u('panel.add')}. S datem platby doplněk takové objednávky doplní i sám.`,
         `<b>Peníze se vrátily.</b> Když vám za objednávku vrátili peníze, stránka faktury se přepne na ${u('inv.typeCredit')}.`,
         `<b>Jen jedna objednávka.</b> Klikněte na ${u('pick.one')} u objednávky nebo na ${u('detail.create')} na jejím detailu.`,
-        `<b>Celé období.</b> V části ${u('batch.title')} můžete načíst i všechny objednávky za období a dostat jednu fakturu za den nebo za objednávku.`,
+        `<b>Faktury za měsíc.</b> Otevřete ${u('month.title')}, vyberte měsíc a klikněte na ${u('month.load')}. Doplněk dá objednávky každé platby na jednu fakturu a k vráceným penězům připraví dobropisy. Vložte řádky z výpisu z banky, aby zkontroloval každou platbu, a pak klikněte na ${u('inv.saveEach')}: okno tisku se otevře postupně pro každou fakturu a každé PDF dostane název podle data. Jedna faktura na den nebo na objednávku a vlastní období jsou tam také.`,
         '<b>Jazyk faktury.</b> Faktura může být v kterémkoli ze 17 jazyků. Vyberete ho v nastavení, nezávisle na panelu.',
       ],
       faq: [
@@ -348,7 +348,7 @@ const TEXTS = {
       featuresTitle: 'Alles, was die Buchhaltung braucht',
       features: [
         ['Mehrere Zahlungen auf einmal', 'Fügen Sie Beträge und Daten aus dem Kontoauszug ein, eine Zahlung pro Zeile, und erhalten Sie zu jeder Zahlung eine Rechnung.'],
-        ['Ein PDF für viele Rechnungen', 'Alle Rechnungen mehrerer Zahlungen oder eines ganzen Zeitraums in einem PDF, jede auf einer neuen Seite.'],
+        ['Rechnungen für einen Monat', 'Alle Bestellungen eines Monats auf einmal: eine Rechnung pro Zahlung, Gutschriften für Erstattungen und ein Abgleich mit dem Kontoauszug, jede Rechnung als eigenes PDF.'],
         ['Export als CSV und ISDOC', 'Eine Tabelle für Excel oder elektronische ISDOC-Rechnungen für tschechische und slowakische Buchhaltungssoftware.'],
         ['Gutschriften', 'Erstattete Bestellungen erhalten eine Gutschrift aus denselben Belegen.'],
         ['Änderungen auf der Rechnung', 'Ändern Sie Menge, Preis oder Gebühr oder fügen Sie eine Zeile von Hand hinzu. Summen und MwSt. werden neu berechnet.'],
@@ -396,7 +396,7 @@ const TEXTS = {
         `<b>Eine Bestellung fehlt in der Liste.</b> AliExpress lässt manchmal Bestellungen in der Liste aus. Geben Sie die Bestellnummer aus der Bestätigungs-E-Mail unter ${u('panel.missing')} ein und klicken Sie auf ${u('panel.add')}. Mit einem Zahlungsdatum ergänzt die Erweiterung solche Bestellungen auch selbst.`,
         `<b>Geld zurückerhalten.</b> Wurde eine Bestellung erstattet, wechselt die Rechnungsseite zu ${u('inv.typeCredit')}.`,
         `<b>Nur eine Bestellung.</b> Klicken Sie neben der Bestellung auf ${u('pick.one')} oder auf der Detailseite auf ${u('detail.create')}.`,
-        `<b>Ein ganzer Zeitraum.</b> Unter ${u('batch.title')} können Sie auch alle Bestellungen eines Zeitraums laden und eine Rechnung pro Tag oder pro Bestellung erhalten.`,
+        `<b>Rechnungen für einen Monat.</b> Öffnen Sie ${u('month.title')}, wählen Sie den Monat und klicken Sie auf ${u('month.load')}. Die Erweiterung legt die Bestellungen jeder Zahlung auf eine Rechnung und erstellt Gutschriften für Erstattungen. Fügen Sie die Zeilen Ihres Kontoauszugs ein, um jede Zahlung zu prüfen, und klicken Sie dann auf ${u('inv.saveEach')}: Der Druckdialog öffnet sich nacheinander für jede Rechnung, und jedes PDF erhält einen Namen nach seinem Datum. Eine Rechnung pro Tag oder pro Bestellung und ein eigener Zeitraum sind dort ebenfalls möglich.`,
         '<b>Sprache der Rechnung.</b> Die Rechnung kann in jeder der 17 Sprachen erstellt werden. Sie stellen sie in den Einstellungen getrennt vom Panel ein.',
       ],
       faq: [
@@ -444,7 +444,7 @@ const TEXTS = {
       featuresTitle: 'Wszystko, czego potrzebuje księgowość',
       features: [
         ['Kilka płatności naraz', 'Wklej kwoty i daty z wyciągu, jedna płatność w wierszu, a do każdej płatności dostaniesz jedną fakturę.'],
-        ['Jeden PDF dla wielu faktur', 'Wszystkie faktury kilku płatności albo całego okresu w jednym pliku PDF, każda na nowej stronie.'],
+        ['Faktury za miesiąc', 'Wszystkie zamówienia z miesiąca naraz: jedna faktura na płatność, faktury korygujące do zwrotów i porównanie z wyciągiem z banku, każda faktura w osobnym pliku PDF.'],
         ['Eksport do CSV i ISDOC', 'Tabela do Excela albo faktury elektroniczne ISDOC dla czeskich i słowackich programów księgowych.'],
         ['Faktury korygujące', 'Zwrócone zamówienia dostają fakturę korygującą z tych samych paragonów.'],
         ['Zmiany na fakturze', 'Zmień ilość, cenę albo opłatę lub dodaj wiersz ręcznie. Sumy i VAT zostaną przeliczone.'],
@@ -492,7 +492,7 @@ const TEXTS = {
         `<b>Zamówienia brakuje na liście.</b> AliExpress czasem pomija zamówienia na liście. Wpisz numer zamówienia z e-maila z potwierdzeniem w pole ${u('panel.missing')} i kliknij ${u('panel.add')}. Z datą płatności rozszerzenie uzupełnia takie zamówienia także samo.`,
         `<b>Zwrot pieniędzy.</b> Gdy za zamówienie dostaniesz zwrot, strona faktury przełączy się na ${u('inv.typeCredit')}.`,
         `<b>Tylko jedno zamówienie.</b> Kliknij ${u('pick.one')} przy zamówieniu albo ${u('detail.create')} na stronie jego szczegółów.`,
-        `<b>Cały okres.</b> W części ${u('batch.title')} możesz też wczytać wszystkie zamówienia z okresu i dostać jedną fakturę na dzień albo na zamówienie.`,
+        `<b>Faktury za miesiąc.</b> Otwórz ${u('month.title')}, wybierz miesiąc i kliknij ${u('month.load')}. Rozszerzenie umieści zamówienia każdej płatności na jednej fakturze i przygotuje faktury korygujące do zwrotów. Wklej wiersze z wyciągu z banku, aby sprawdzić każdą płatność, a potem kliknij ${u('inv.saveEach')}: okno drukowania otworzy się kolejno dla każdej faktury, a każdy plik PDF dostanie nazwę według daty. Jedna faktura na dzień albo na zamówienie i własny okres też są tam do wyboru.`,
         '<b>Język faktury.</b> Faktura może być w dowolnym z 17 języków. Wybierasz go w ustawieniach, niezależnie od panelu.',
       ],
       faq: [

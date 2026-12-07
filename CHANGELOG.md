@@ -2,6 +2,18 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.25.0 - 2026-12-07
+
+- Invoices for a month: a new section in the panel on My orders. Choose a month (the previous one is preselected) and click "Load orders". The extension loads all orders of the month with their receipts, fills in orders that AliExpress skipped in the list, and puts the orders of one checkout (paid on the same day, with order numbers that follow each other) on one invoice, so there is one invoice per bank payment. Refunded orders get credit notes.
+- Optional check against the bank statement: paste the lines of your statement and every payment shows whether its amount is there to the cent, on the day of the payment or up to 3 days later. A payment that is not on the statement may have been paid in another currency. A credit note gets the day the refund appears on the statement.
+- Before the invoices are made, a payment can be left out (a private purchase, for example), split into one invoice per order or joined with the payment above, and "Show orders" ticks its orders on the page. The total of the month and the number of invoices and credit notes are shown at the bottom.
+- "Save each as PDF": the invoices and credit notes of the month open on one page and the print window opens for each of them in turn, so every document is saved as a PDF of its own. A bar at the bottom shows the progress and can stop and continue it. The month can also be saved all in one PDF, or downloaded as one ZIP with the CSV of all documents and an ISDOC file of each. The invoice page has the same button whenever it shows several documents.
+- Documents made before: the extension remembers which invoices and credit notes were printed, saved or exported (in the browser, for about 18 months). In the month list such a payment shows "invoice already made" with the date and number and is not ticked; "Make again" ticks it again.
+- PDF names by date: the print window offers a name like "2026-11-03 AliExpress 66.63 EUR AE-20261103-6663", so the PDFs sort by date. ISDOC files are named the same way.
+- The section replaces "Or all orders of a period": one invoice per day or per order and a custom period from - to are options of the new section.
+- Invoice page: a page with several invoices can show invoices and credit notes together, each credit note right after its invoice. When only some of the invoices have a bank amount, the check says how many of them match it. A refund is no longer repeated as a warning when its credit note is on the page.
+- Removing the extension opens the feedback board once, to tell what was missing.
+
 ## 1.24.0 - 2026-12-02
 
 - New name in the browser and in the stores, with the words people search for: "Combined Invoice Generator for AliExpress". In German, Hungarian and Dutch the name now has the plain words for an AliExpress invoice ("Rechnung", "számla", "factuur"), because the store search finds whole words only. The panel, the invoice page and the ISDOC export keep the name Combined Invoice.

@@ -3,7 +3,7 @@
     "message": "Factura conjunta para AliExpress"
   },
   "extDescription": {
-    "message": "Factura de AliExpress para uno o varios pedidos: una factura conjunta cuyo total coincide con el pago bancario, en PDF, CSV o ISDOC."
+    "message": "Factura de AliExpress que coincide al céntimo con tu pago bancario, para uno o varios pedidos o todo un mes. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Factura conjunta para AliExpress - abrir Mis pedidos"

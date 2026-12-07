@@ -16,10 +16,11 @@ One AliExpress checkout often becomes several orders from different stores, but 
 
 - **Tick orders** on the AliExpress "My orders" page or let the extension **find them by the bank amount** (and optionally the payment date, also 1 to 3 days earlier because banks post card payments later). It loads older orders by itself.
 - **Several payments at once**: paste the amounts and dates of your bank statement (one payment per line); the extension finds the orders of each payment and opens one invoice per payment.
-- **One PDF for many invoices**: all invoices of several payments or of a period on one page, each starting on a new printed page, so one print gives one PDF.
+- **Invoices for a month**: load all orders of a month (or of any period) and get one invoice per bank payment, with credit notes for refunded orders. Paste your bank statement and every payment is checked against it. Leave out, split or join payments before the invoices are made, then save each invoice as a PDF of its own, all of them in one PDF, or download them as CSV and ISDOC in one ZIP. Payments that already have an invoice are marked, so nothing is made twice. One invoice per day or per order is an option too.
+- **One PDF each, or one PDF for all**: *Save each as PDF* opens the print window for every invoice in turn and names each PDF by its date. Or all invoices of several payments or of a month on one page, each starting on a new printed page, so one print gives one PDF.
 - **Export for accounting**: download the shown invoices as CSV (lines and totals) or as ISDOC electronic invoices (the Czech and Slovak standard that accounting software imports).
 - **Credit notes** for refunded orders, from the same order receipts.
-- **One click per order**: an Invoice button next to every order and on the order detail page, or invoices for a whole period, one per day or per order.
+- **One click per order**: an Invoice button next to every order and on the order detail page.
 - **Your choice of details**: company logo, product images, stores, order status and order dates on the invoice, each optional.
 - **Changes right on the invoice**: click a quantity, a unit price or a shipping, discount or fee amount and type a new one; the line, the order total and the VAT are calculated again. Add items and fees by hand, rename lines, and undo all changes with one click.
 - **Panel where you want it**: on the side next to the invoice, at the top, or hidden with just a print button left.
@@ -42,6 +43,8 @@ One AliExpress checkout often becomes several orders from different stores, but 
 2. Choose the company the invoice is for (first fill it in under *Edit*).
 3. Enter the amount from your bank statement and, optionally, the payment date, then click *Find orders by amount*, or tick the orders yourself.
 4. Click *Create invoice*, check it (names, quantities, prices and amounts can be changed right on the invoice) and use *Print / Save PDF*, or download it as CSV or ISDOC.
+
+At the end of a month, open *Invoices for a month* in the panel, click *Load orders*, optionally paste the lines of your bank statement, check the payments and click *Save each as PDF*.
 
 The version shown in the panel header tells you which version is loaded.
 

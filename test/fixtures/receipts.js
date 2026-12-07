@@ -186,6 +186,74 @@
       : p)),
   };
 
+  // One month of orders (November 2026) for the invoices of a month. The orders of one checkout have numbers in steps
+  // of 20000. Payments by card: 3 Nov €66.63 (3 orders), 5 Nov €13.86 (1 order of €14.86, €1.00 of it paid with
+  // AliExpress credit), 12 Nov €51.66 (2 orders; the LED strip of €8.16 was refunded and its order closed),
+  // 21 Nov €37.70 (2 orders), 30 Nov €120.40 (4 orders) and 30 Nov €9.99 (1 order of another checkout).
+  // Not in the month: 28 Oct and 2 Dec; never paid: a closed order of 14 Nov and one awaiting payment on 30 Nov.
+  // monthList is the order list of the page, newest first; `skipped` orders are missing from it, as AliExpress
+  // sometimes skips an order of a checkout, and `unpaid` ones have no receipt.
+  const eur = (c) => (c < 0 ? '-' : '') + '€ ' + (Math.abs(c) / 100).toFixed(2).replace('.', ',');
+  const monthOrder = (id, day, cents, seller, title, opts) => {
+    const o = opts || {};
+    const qty = o.qty || 1;
+    const fees = o.fees || 0;
+    const paid = cents - (o.bonus || 0);
+    const r = {
+      orderId: id,
+      orderTime: day,
+      itemsTotal: eur(cents - fees),
+      shippingFee: '€ 0,00',
+      orderTotal: eur(cents),
+      includedTaxDisplay: eur(Math.round(cents / 6)),
+      paymentInfo: card((paid / 100).toFixed(2), day),
+      subOrders: [{ amount: eur((cents - fees) / qty), itemCount: qty, itemTitle: title, relateInfo: o.variant || '1PCS', sellerName: seller }],
+    };
+    if (fees) r.totalReceivableTaxAmount = eur(fees);
+    if (o.bonus) Object.assign(r.paymentInfo, { bonusAmount: (o.bonus / 100).toFixed(2), bonusAmountStr: 'EUR ' + (o.bonus / 100).toFixed(2) });
+    if (o.refund) r.refundInfo = { refundCount: 1, refundAmount: eur(o.refund) };
+    return r;
+  };
+  const monthReceipts = [
+    monthOrder('8000000000020007', 'Oct 28, 2026', 1500, 'Example Garden Store', 'Garden hose holder, wall mounted'),
+    monthOrder('8000000000100007', 'Nov 3, 2026', 2490, 'Example Tools Store', 'Precision screwdriver set, 25 in 1', { fees: 369 }),
+    monthOrder('8000000000120007', 'Nov 3, 2026', 1844, 'Example Parts Store', 'Side brush for robot vacuum, 4 pcs', { qty: 2 }),
+    monthOrder('8000000000140007', 'Nov 3, 2026', 2329, 'Example Battery Store', '18650 battery holder, 4 slots', { fees: 369 }),
+    monthOrder('8000000000200007', 'Nov 5, 2026', 1486, 'Example Garden Store', 'Plant labels, 100 pcs', { bonus: 100 }),
+    monthOrder('8000000000300007', 'Nov 12, 2026', 816, 'Example Light Store', 'LED strip 5V USB, cold white, 1 m', { refund: 816 }),
+    monthOrder('8000000000320007', 'Nov 12, 2026', 4350, 'Example Tools Store', 'Soldering iron kit 80 W', { fees: 369 }),
+    monthOrder('8000000000400007', 'Nov 21, 2026', 2000, 'Example Parts Store', 'Main brush for robot vacuum'),
+    monthOrder('8000000000420007', 'Nov 21, 2026', 1770, 'Example Garden Store', 'Hose quick connector set, 3/4 inch'),
+    monthOrder('8000000000500007', 'Nov 30, 2026', 4510, 'Example Tools Store', 'Digital multimeter', { fees: 369 }),
+    monthOrder('8000000000520007', 'Nov 30, 2026', 3030, 'Example Light Store', 'LED panel light 12 W'),
+    monthOrder('8000000000540007', 'Nov 30, 2026', 2500, 'Example Garden Store', 'Drip irrigation kit'),
+    monthOrder('8000000000560007', 'Nov 30, 2026', 2000, 'Example Parts Store', 'HEPA filter for robot vacuum, 2 pcs'),
+    monthOrder('8000000000600007', 'Nov 30, 2026', 999, 'Example Battery Store', 'USB battery charger for 18650'),
+    monthOrder('8000000000700007', 'Dec 2, 2026', 1290, 'Example Light Store', 'Motion sensor night light'),
+  ];
+  const monthStatus = {
+    '8000000000300007': 'Closed', '8000000000400007': 'Awaiting delivery', '8000000000420007': 'Awaiting delivery',
+    '8000000000500007': 'Awaiting shipment', '8000000000520007': 'Awaiting shipment', '8000000000540007': 'Awaiting shipment',
+    '8000000000560007': 'Awaiting shipment', '8000000000600007': 'Awaiting shipment', '8000000000700007': 'Awaiting shipment',
+  };
+  const monthList = monthReceipts.slice().reverse().map((r) => ({
+    id: r.orderId,
+    date: r.orderTime,
+    status: monthStatus[r.orderId] || 'Completed',
+    store: r.subOrders[0].sellerName,
+    title: r.subOrders[0].itemTitle,
+    total: r.orderTotal,
+    skipped: r.orderId === '8000000000120007',
+  }));
+  // never paid: no receipt (AliExpress answers with an error)
+  monthList.splice(monthList.findIndex((o) => o.id === '8000000000600007'), 0,
+    { id: '8000000000620007', date: 'Nov 30, 2026', status: 'Awaiting payment', store: 'Example Tools Store', title: 'Cable ties, 200 pcs', total: '€ 3,20', unpaid: true });
+  monthList.splice(monthList.findIndex((o) => o.id === '8000000000320007'), 0,
+    { id: '8000000000360007', date: 'Nov 14, 2026', status: 'Closed', store: 'Example Parts Store', title: 'Wheel for robot vacuum', total: '€ 5,55', unpaid: true });
+  // lines of the bank statement for November: the 12 Nov payment is not there (paid in another currency, say),
+  // 30 Nov €120.40 was posted on 1 Dec, and the refund came back on 18 Nov
+  const monthStatement = ['66,63 03.11.2026', '13,86 05.11.2026', '8,16 18.11.2026', '37,70 22.11.2026', '9,99 30.11.2026', '120,40 01.12.2026'].join('\n');
+
   const fixtures = {
     payment3770,
     subsidy,
@@ -202,6 +270,9 @@
     },
     demoMulti,
     demoMultiRefund,
+    monthReceipts,
+    monthList,
+    monthStatement,
   };
 
   if (typeof module === 'object' && module.exports) module.exports = fixtures;

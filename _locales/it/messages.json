@@ -3,7 +3,7 @@
     "message": "Fattura cumulativa per AliExpress"
   },
   "extDescription": {
-    "message": "Fattura AliExpress per uno o più ordini: un’unica fattura cumulativa con totale pari al pagamento bancario, in PDF, CSV o ISDOC."
+    "message": "Fattura AliExpress che coincide al centesimo con il pagamento bancario, per uno o più ordini o un intero mese. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Fattura cumulativa per AliExpress - apri I miei ordini"

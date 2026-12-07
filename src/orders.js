@@ -15,6 +15,11 @@
   const SEL_KEY = 'alifa.selection';
   // order status in the language of AliExpress, not of the extension
   const SKIP_STATUS = /cancel|closed|to pay|awaiting payment|unpaid|zrušen|nezaplaten/i;
+  // the invoices of a month look closer: an unpaid order is left out, a closed or cancelled one counts when its
+  // receipt has a payment (it was paid and the money came back)
+  const UNPAID = /to pay|awaiting payment|unpaid|nezaplaten/i;
+  const CLOSED = /cancel|closed|zrušen/i;
+  const MODES = ['payment', 'day', 'order'];
 
   const state = {
     selected: new Map(), // orderId -> { id, cents, currency, date, store, status }
@@ -25,6 +30,18 @@
     // several payments at once: the pasted lines and one result per payment
     batchText: '',
     batch: [],
+    // invoices for a month (or a period): the chosen period, the loaded orders and one row per invoice
+    month: {
+      pick: '', // "YYYY-MM" or "custom"; empty = the previous month
+      from: '', // the dates of a custom period
+      to: '',
+      mode: 'payment', // one invoice per 'payment', 'day' or 'order'
+      statement: '', // lines pasted from the bank statement (optional)
+      open: false,
+      loaded: null, // { from, to, period, custom, mode } of the loaded orders
+      orders: {}, // id -> { id, date (of the payment), cents (paid by card), total, listCents, currency, store, status, refund, auto }
+      rows: null, // [{ ids, on (make its invoice), credit (make its credit note) }], the oldest payment first
+    },
     busy: false,
   };
 
@@ -222,6 +239,9 @@
     const statusHtml = status ? status.innerHTML : '';
     const statusClass = status ? status.className : 'alifa-status';
     if (panel) panel.remove();
+    // invoices of a month: one per payment (the default), per day or per order
+    const modeOptions = [['payment', 'month.perPayment'], ['day', 'batch.perDay'], ['order', 'batch.perOrder']]
+      .map(([v, key]) => `<option value="${v}">${esc(capital(I.t(key)))}</option>`).join('');
     panel = document.createElement('div');
     panel.id = 'alifa-panel';
     panel.innerHTML = `
@@ -263,18 +283,38 @@
           <button type="button" class="alifa-btn alifa-primary alifa-create">${esc(I.t('panel.create'))}</button>
           <button type="button" class="alifa-btn alifa-clear">${esc(I.t('panel.clear'))}</button>
         </div>
+        <details class="alifa-month"${state.month.open || state.month.rows ? ' open' : ''}>
+          <summary>${esc(I.t('month.title'))}</summary>
+          <div class="alifa-month-body">
+            <span class="alifa-range-row">
+              <select class="alifa-month-pick" title="${esc(I.t('month.pickTitle'))}" aria-label="${esc(I.t('month.pickTitle'))}">${monthOptions()}</select>
+              <button type="button" class="alifa-btn alifa-month-load">${esc(I.t('month.load'))}</button>
+            </span>
+            <span class="alifa-range-row alifa-month-custom"${state.month.pick === 'custom' ? '' : ' hidden'}><input type="date" class="alifa-range-from" title="${esc(I.t('batch.from'))}" aria-label="${esc(I.t('batch.from'))}"> - <input type="date" class="alifa-range-to" title="${esc(I.t('batch.to'))}" aria-label="${esc(I.t('batch.to'))}"></span>
+            <span class="alifa-range-row"><select class="alifa-month-mode" title="${esc(I.t('month.modeTitle'))}" aria-label="${esc(I.t('month.modeTitle'))}">${modeOptions}</select></span>
+            <details class="alifa-month-bank"${state.month.statement ? ' open' : ''}>
+              <summary>${esc(I.t('month.bankTitle'))}</summary>
+              <textarea class="alifa-batch-input alifa-month-statement" rows="3" spellcheck="false" placeholder="${esc(I.t('batch.example'))}"></textarea>
+              <span class="alifa-muted">${esc(I.t('month.bankHint'))}</span>
+            </details>
+            <div class="alifa-month-status" role="status"></div>
+            <ul class="alifa-month-list"></ul>
+            <div class="alifa-month-foot" hidden>
+              <div class="alifa-month-total"><span class="alifa-month-docs"></span><span class="alifa-month-sum"></span></div>
+              <div class="alifa-month-out">
+                <button type="button" class="alifa-btn alifa-primary alifa-month-each" title="${esc(I.t('inv.saveEachTitle'))}">${esc(I.t('inv.saveEach'))}</button>
+                <button type="button" class="alifa-btn alifa-month-pdf" title="${esc(I.t('batch.createOneTitle'))}">${esc(I.t('batch.createOne'))}</button>
+                <button type="button" class="alifa-btn alifa-month-export" title="${esc(I.t('month.exportTitle'))}"></button>
+              </div>
+            </div>
+          </div>
+        </details>
         <details class="alifa-batch"${batchOpen || state.batch.length ? ' open' : ''}>
           <summary>${esc(I.t('batch.title'))}</summary>
           <div class="alifa-batch-body">
             <span class="alifa-muted">${esc(I.t('batch.hint', { example: I.t('batch.example') }))}</span>
             <textarea class="alifa-batch-input" rows="4" spellcheck="false" placeholder="${esc(I.t('batch.example'))}"></textarea>
             <button type="button" class="alifa-btn alifa-batch-find">${esc(I.t('batch.find'))}</button>
-            <div class="alifa-range">
-              <span class="alifa-muted">${esc(I.t('batch.range'))}</span>
-              <span class="alifa-range-row"><input type="date" class="alifa-range-from" title="${esc(I.t('batch.from'))}" aria-label="${esc(I.t('batch.from'))}"> - <input type="date" class="alifa-range-to" title="${esc(I.t('batch.to'))}" aria-label="${esc(I.t('batch.to'))}"></span>
-              <span class="alifa-range-row"><select class="alifa-range-mode"><option value="day">${esc(I.t('batch.perDay'))}</option><option value="order">${esc(I.t('batch.perOrder'))}</option></select>
-                <button type="button" class="alifa-btn alifa-range-load">${esc(I.t('batch.load'))}</button></span>
-            </div>
             <ul class="alifa-batch-list"></ul>
             <button type="button" class="alifa-btn alifa-primary alifa-batch-all" hidden>${esc(I.t('batch.createAll'))}</button>
             <button type="button" class="alifa-btn alifa-batch-one" title="${esc(I.t('batch.createOneTitle'))}" hidden>${esc(I.t('batch.createOne'))}</button>
@@ -363,7 +403,6 @@
       saveBatch();
     });
     panel.querySelector('.alifa-batch-find').addEventListener('click', findBatch);
-    panel.querySelector('.alifa-range-load').addEventListener('click', loadRange);
     panel.querySelector('.alifa-batch-all').addEventListener('click', () => createBatch(readyIndexes()));
     panel.querySelector('.alifa-batch-one').addEventListener('click', () => createCombined(readyIndexes()));
     panel.querySelector('.alifa-batch-list').addEventListener('click', (e) => {
@@ -372,6 +411,7 @@
       const make = e.target.closest('[data-batch-create]');
       if (make) createBatch([Number(make.dataset.batchCreate)]);
     });
+    wireMonth();
     fillProfiles();
   }
 
@@ -431,6 +471,7 @@
     panel.querySelector('.alifa-create').disabled = !n || state.busy;
     panel.querySelector('.alifa-find').disabled = state.busy;
     panel.querySelector('.alifa-add').disabled = state.busy;
+    renderMonth();
     renderBatch();
   }
 
@@ -575,59 +616,70 @@
     setStatus(esc(msg), found.ambiguous || back || added ? 'warn' : 'ok');
   }
 
-  // Orders from one checkout have consecutive numbers in steps of 2 at the 5th-6th digit from the end
-  // (e.g. …10174321, …10194321, …10214321). AliExpress pages them unstably in the list and skips some.
-  const SIBLING_STEP = 20000n;
+  // Orders from one checkout have consecutive numbers (A.CHECKOUT_STEP apart). AliExpress pages them unstably in the
+  // list and skips some.
   const MAX_PROBES = 24;
+  const MAX_PROBES_MONTH = 80;
+  // receipts loaded for the invoices of a month, also those of orders found next to a checkout (id -> receipt)
+  const receiptCache = new Map();
 
   /**
-   * Fills in orders from the given days that AliExpress skipped in the list: tries the receipts of neighbouring
-   * order numbers from the same day. Returns the number of orders added.
+   * Fills in orders from the given days that AliExpress skipped in the list: tries the receipts of the neighbouring
+   * order numbers (one checkout step before and after) of the orders of each day. The orders found are added to the
+   * orders added by number, marked as missing from the list, and returned; their receipts are kept.
+   * opts: { orders: to start from (the loaded ones by default), known: IDs not to try, max: receipts to try at most }
    */
-  async function probeSiblings(days, progress) {
-    let probes = 0;
-    let added = 0;
-    const known = new Set(loadedOrders().map((o) => o.id));
+  async function probeSiblings(days, progress, opts) {
+    const o = opts || {};
+    const start = o.orders || loadedOrders();
+    const max = o.max || MAX_PROBES;
+    const known = new Set((o.known || []).concat(loadedOrders().map((x) => x.id), start.map((x) => x.id)));
     const tried = new Set();
+    const found = [];
+    let probes = 0;
     for (const day of days) {
-      const queue = loadedOrders().filter((o) => o.date === day && /^\d+$/.test(o.id)).map((o) => o.id);
-      while (queue.length && probes < MAX_PROBES) {
+      const queue = start.filter((x) => x.date === day && /^\d+$/.test(x.id)).map((x) => x.id);
+      while (queue.length && probes < max) {
         const base = BigInt(queue.shift());
-        for (const cand of [base - SIBLING_STEP, base + SIBLING_STEP]) {
+        for (const cand of [base - A.CHECKOUT_STEP, base + A.CHECKOUT_STEP]) {
           const id = cand.toString();
-          if (known.has(id) || tried.has(id) || probes >= MAX_PROBES) continue;
+          if (known.has(id) || tried.has(id) || probes >= max) continue;
           tried.add(id);
           probes++;
           progress(I.t('st.probing', { date: I.date(day), n: probes }));
-          let o = null;
+          let raw = null;
+          let n = null;
           try {
-            o = A.normalizeReceipt(await R.fetchReceipt(id), id);
+            raw = await R.fetchReceipt(id);
+            n = A.normalizeReceipt(raw, id);
           } catch (e) {
-            o = null; // no such order, or it is not yours
+            n = null; // no such order, or it is not yours
           }
           await sleep(250);
-          if (!o || !Number.isInteger(o.totalCents) || (o.paidDate || o.orderDate) !== day) continue;
-          state.extra.set(id, {
+          if (!n || !Number.isInteger(n.totalCents) || (n.paidDate || n.orderDate) !== day) continue;
+          receiptCache.set(id, raw);
+          const entry = {
             id,
-            cents: o.totalCents,
-            currency: o.currency,
+            cents: n.totalCents,
+            currency: n.currency,
             date: day,
-            dateRaw: o.paidOn || o.orderTime,
-            store: o.sellers.join(', '),
+            dateRaw: n.paidOn || n.orderTime,
+            store: n.sellers.join(', '),
             status: '',
             auto: true,
-          });
+          };
+          state.extra.set(id, entry);
           known.add(id);
           queue.push(id);
-          added++;
+          found.push(entry);
         }
       }
     }
-    if (added) {
+    if (found.length) {
       saveSelection();
       renderPanel();
     }
-    return added;
+    return found;
   }
 
   /**
@@ -662,7 +714,7 @@
         // the days around the date are loaded and the sum does not match: fill in orders that AliExpress skipped in the list
         if (!probed) {
           probed = true;
-          added = await probeSiblings(days.filter((d) => list.some((o) => o.date === d)), progress);
+          added = (await probeSiblings(days.filter((d) => list.some((o) => o.date === d)), progress)).length;
           if (added) continue;
         }
         const inWindow = usable().filter((o) => o.date && o.date >= lastDay && o.date <= day).length;
@@ -779,7 +831,6 @@
     one.hidden = ready < 2;
     one.disabled = state.busy;
     panel.querySelector('.alifa-batch-find').disabled = state.busy;
-    panel.querySelector('.alifa-range-load').disabled = state.busy;
     for (const btn of list.querySelectorAll('button')) btn.disabled = state.busy;
   }
 
@@ -864,11 +915,20 @@
       if (i < list.length - 1) await sleep(300);
     }
     if (failed.length) {
-      const report = failed.every((f) => USER_ERRORS.has(f.code)) ? '' : reportLink();
-      setStatus(esc(prefix + I.t('st.loadFailed')) + '<br>' + failed.map((f) => `${esc(f.order.store || f.order.id)}: ${esc(f.error)}`).join('<br>') + report, 'bad');
+      setStatus(failedHtml(failed, prefix), 'bad');
       return null;
     }
     return receipts;
+  }
+
+  /**
+   * The receipts that could not be loaded ([{ order, error, code }]), with "Report a problem" for technical errors
+   * and an optional sentence after the list.
+   */
+  function failedHtml(failed, prefix, after) {
+    const report = failed.every((f) => USER_ERRORS.has(f.code)) ? '' : reportLink();
+    return esc(prefix + I.t('st.loadFailed')) + '<br>' + failed.map((f) => `${esc(f.order.store || f.order.id)}: ${esc(f.error)}`).join('<br>') +
+      (after ? '<br>' + esc(after) : '') + report;
   }
 
   /** Data of one invoice for the invoice page: receipts, bank amount, and the amounts and statuses from the list. */
@@ -985,50 +1045,628 @@
     }
   }
 
-  /** All paid orders of a period as rows of the batch: one invoice per day (usually one checkout) or per order. */
-  async function loadRange() {
+  // ---------------------------------------------------------------- invoices for a month
+
+  // At the end of a month all its invoices at once, one per bank payment: the orders of the month with their
+  // receipts, grouped into payments (A.groupPayments), optionally checked against the lines of the bank statement
+  // (A.matchStatement), adjusted by hand, and opened on the invoice page.
+  const MONTH_KEY = 'alifa.month';
+  const MONTH_RECEIPTS_KEY = 'alifa.month.receipts';
+  const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+  const ISO_MONTH = /^\d{4}-\d{2}$/;
+  // progress, errors and results of the section; without one the section shows its summary
+  let monthNote = { html: '', kind: '' };
+  // the invoices and credit notes made before, by their orders (written by the invoice page, see A.markInvoiced)
+  const INVOICED_KEY = 'alifa.invoiced';
+  let invoiced = A.invoicedIndex({});
+
+  /** "first letter" -> "First letter" in the interface language (option texts made from parts of sentences). */
+  function capital(s) {
+    const locale = (I.LANGS.find((l) => l.code === I.lang()) || I.LANGS[0]).locale;
+    return s ? s.charAt(0).toLocaleUpperCase(locale) + s.slice(1) : s;
+  }
+
+  const monthLabel = (ym) => I.dateIn(I.lang(), ym + '-01', { month: 'long', year: 'numeric' });
+  const shortDate = (iso) => (iso ? I.dateIn(I.lang(), iso, { day: 'numeric', month: 'numeric' }) : '');
+
+  function lastMonth() {
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  /** The months to choose from (this one and two years back) and a custom period. */
+  function monthOptions() {
+    const now = new Date();
+    const pick = state.month.pick || lastMonth();
+    let html = '';
+    for (let k = 0; k <= 24; k++) {
+      const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      html += `<option value="${ym}"${ym === pick ? ' selected' : ''}>${esc(capital(monthLabel(ym)))}</option>`;
+    }
+    return html + `<option value="custom"${pick === 'custom' ? ' selected' : ''}>${esc(I.t('month.custom'))}</option>`;
+  }
+
+  /** The chosen period { from, to, period ("2026-11" or "2026-11-01 - 2026-11-20"), custom }, or null without dates. */
+  function monthPeriod() {
+    const m = state.month;
+    if (m.pick === 'custom') {
+      let from = m.from;
+      let to = m.to || m.from;
+      if (!ISO_DAY.test(from || '') || !ISO_DAY.test(to || '')) return null;
+      if (to < from) [from, to] = [to, from];
+      return { from, to, period: `${from} - ${to}`, custom: true };
+    }
+    const ym = ISO_MONTH.test(m.pick || '') ? m.pick : lastMonth();
+    const [y, mo] = ym.split('-').map(Number);
+    const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    return { from: ym + '-01', to: `${ym}-${String(days).padStart(2, '0')}`, period: ym, custom: false };
+  }
+
+  /** The period in the interface language: "November 2026" or "1/11/2026 - 20/11/2026". */
+  function periodLabel(p) {
+    return p.custom ? `${I.date(p.from)} - ${I.date(p.to)}` : monthLabel(p.period);
+  }
+
+  function saveMonth(withReceipts) {
+    const m = state.month;
+    try {
+      sessionStorage.setItem(MONTH_KEY, JSON.stringify({
+        pick: m.pick, from: m.from, to: m.to, mode: m.mode, statement: m.statement, open: m.open,
+        loaded: m.loaded, orders: m.orders, rows: m.rows,
+      }));
+    } catch (e) { /* private window etc. */ }
+    if (!withReceipts) return;
+    try {
+      const ids = Object.keys(m.orders).filter((id) => receiptCache.has(id));
+      sessionStorage.setItem(MONTH_RECEIPTS_KEY, JSON.stringify(Object.fromEntries(ids.map((id) => [id, receiptCache.get(id)]))));
+    } catch (e) {
+      // too large for the tab: the receipts are loaded again when the invoices are made
+      try { sessionStorage.removeItem(MONTH_RECEIPTS_KEY); } catch (x) { /* ignore */ }
+    }
+  }
+
+  function restoreMonth() {
+    const m = state.month;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(MONTH_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (saved.pick === 'custom' || ISO_MONTH.test(saved.pick || '')) m.pick = saved.pick;
+        if (ISO_DAY.test(saved.from || '')) m.from = saved.from;
+        if (ISO_DAY.test(saved.to || '')) m.to = saved.to;
+        if (MODES.includes(saved.mode)) m.mode = saved.mode;
+        m.statement = String(saved.statement || '');
+        m.open = !!saved.open;
+        const l = saved.loaded;
+        if (l && ISO_DAY.test(l.from || '') && ISO_DAY.test(l.to || '') && saved.orders && typeof saved.orders === 'object' && Array.isArray(saved.rows)) {
+          m.loaded = { from: l.from, to: l.to, period: String(l.period || ''), custom: !!l.custom, mode: MODES.includes(l.mode) ? l.mode : 'payment' };
+          m.orders = saved.orders;
+          m.rows = saved.rows.filter((r) => r && Array.isArray(r.ids) && r.ids.length && r.ids.every((id) => m.orders[id]))
+            .map((r) => ({ ids: r.ids.map(String), on: r.on !== false, credit: r.credit !== false }));
+        }
+      }
+      const raw = JSON.parse(sessionStorage.getItem(MONTH_RECEIPTS_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        for (const [id, r] of Object.entries(raw)) if (r && typeof r === 'object') receiptCache.set(id, r);
+      }
+    } catch (e) { /* ignore a corrupted record */ }
+  }
+
+  /** Every order on the page with its number, whatever its status. */
+  function pageOrders() {
+    return orderElements().map(readOrder).filter((o) => o.id);
+  }
+
+  /**
+   * An order of the month from its receipt: the day it was paid, the amount paid by card (what the bank charged),
+   * the money refunded. An order whose receipt has no payment was not paid (its status can be in any language of
+   * AliExpress), and a closed or cancelled order counts only with the day of its payment.
+   */
+  function monthEntry(o, raw) {
+    const n = A.normalizeReceipt(raw, o.id);
+    const payment = raw && raw.paymentInfo && typeof raw.paymentInfo === 'object' && Object.keys(raw.paymentInfo).length;
+    if (!n.paidDate && (!payment || CLOSED.test(o.status || ''))) return null;
+    return {
+      id: o.id,
+      date: n.paidDate || n.orderDate || o.date || null,
+      cents: n.paidCents,
+      total: n.totalCents,
+      listCents: Number.isInteger(o.cents) && !o.auto ? o.cents : null,
+      currency: n.currency,
+      store: n.sellers.join(', ') || o.store || '',
+      status: o.status || '',
+      refund: n.refund && n.refund.cents ? n.refund.cents : 0,
+      auto: !!o.auto,
+    };
+  }
+
+  function monthSay(html, kind) {
+    monthNote = { html, kind: kind || '' };
+    if (!panel) return;
+    const box = panel.querySelector('.alifa-month-status');
+    box.className = 'alifa-month-status' + (kind ? ' alifa-' + kind : '');
+    box.innerHTML = html;
+  }
+
+  /** The rows of the loaded orders, one invoice per payment, day or order. */
+  function groupRows(mode) {
+    return A.groupPayments(Object.values(state.month.orders), mode).map((g) => newRow(g.orders.map((o) => o.id)));
+  }
+
+  /** A row of these orders: ticked, but not the invoice or the credit note made before with the same orders. */
+  function newRow(ids) {
+    const made = madeOf(rowInfo({ ids }));
+    return { ids, on: !isMade(made.invoice), credit: !isMade(made.credit) };
+  }
+
+  /** What of a row was made before: { invoice, credit }, each { number, date }, { partly: true } or null. */
+  function madeOf(x) {
+    return {
+      invoice: A.invoicedState(invoiced, 'invoice', x.list.map((o) => o.id)),
+      credit: A.invoicedState(invoiced, 'credit', x.refunded.map((o) => o.id)),
+    };
+  }
+
+  const isMade = (s) => !!s && !s.partly;
+
+  /**
+   * Loads the orders of the chosen period: the order list back to its first day, the receipt of every paid order,
+   * and the orders of its checkouts that AliExpress skipped in the list. Then one row per payment.
+   */
+  async function loadMonth() {
     if (state.busy) return;
-    const from = panel.querySelector('.alifa-range-from').value;
-    const to = panel.querySelector('.alifa-range-to').value || from;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) {
-      setStatus(esc(I.t('batch.rangeDates')), 'bad');
+    const p = monthPeriod();
+    if (!p) {
+      monthSay(esc(I.t('batch.rangeDates')), 'bad');
       return;
     }
-    const perOrder = panel.querySelector('.alifa-range-mode').value === 'order';
+    const inPeriod = (d) => !!d && d >= p.from && d <= p.to;
+    const m = state.month;
+    // the rows of a period loaded before go away, so they cannot be mistaken for the new ones if loading fails
+    m.loaded = null;
+    m.orders = {};
+    m.rows = null;
+    saveMonth();
     state.busy = true;
     renderPanel();
     try {
-      for (let loads = 0; loads < MAX_LOADS_DATE; loads++) {
-        const oldest = oldestDate(domOrders());
-        if (oldest && oldest < from) break;
-        setStatus(esc(I.t('st.loadingToDate', { date: I.date(from), oldest: oldest ? I.date(oldest) : '?' })));
-        if ((await loadMore()) !== 'ok') break;
+      // 1. the order list (newest first) back to the first day of the period
+      for (let loads = 0; ; loads++) {
+        const oldest = oldestDate(pageOrders());
+        if (oldest && oldest < p.from) break;
+        if (loads >= MAX_LOADS_DATE) {
+          monthSay(esc(I.t('st.loadLimitDate', { oldest: I.date(oldest), date: I.date(p.from) })), 'bad');
+          return;
+        }
+        monthSay(esc(I.t('month.loadingList', { period: periodLabel(p), oldest: oldest ? I.date(oldest) : '?' })));
+        const res = await loadMore();
+        if (res === 'end') break;
+        if (res === 'stuck') {
+          monthSay(esc(I.t('st.stuck')), 'bad');
+          return;
+        }
       }
-      const inRange = loadedOrders().filter((o) => o.date && o.date >= from && o.date <= to)
-        .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.id.localeCompare(b.id));
-      const groups = new Map();
-      for (const o of inRange) {
-        const key = perOrder ? o.id : o.date;
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(o);
+      // 2. the receipts of the paid orders of the period, also of orders added by number
+      const candidates = pageOrders().filter((o) => inPeriod(o.date) && !UNPAID.test(o.status));
+      for (const o of state.extra.values()) if (inPeriod(o.date) && !candidates.some((x) => x.id === o.id)) candidates.push(o);
+      const entries = new Map();
+      const failed = [];
+      for (let i = 0; i < candidates.length; i++) {
+        const o = candidates[i];
+        monthSay(esc(I.t('st.loadingReceipt', { i: i + 1, n: candidates.length })));
+        let raw = receiptCache.get(o.id) || null;
+        if (!raw) {
+          try {
+            raw = await R.fetchReceipt(o.id);
+            receiptCache.set(o.id, raw);
+          } catch (e) {
+            // signed out or a robot check: no other receipt can be loaded either
+            if (e.code === 'login' || e.code === 'captcha') {
+              monthSay(failedHtml([{ order: o, error: e.message, code: e.code }], ''), 'bad');
+              return;
+            }
+            // a closed or cancelled order that was never paid has no receipt; other failures are named at the end
+            if (!CLOSED.test(o.status)) failed.push({ order: o, error: e.message, code: e.code || null });
+          }
+          if (i < candidates.length - 1) await sleep(300);
+        }
+        const entry = raw ? monthEntry(o, raw) : null;
+        if (entry) entries.set(entry.id, entry);
       }
-      state.batch = [...groups.values()].map((list) => ({
-        line: perOrder ? list[0].id : list[0].date,
-        cents: list.reduce((sum, o) => sum + o.cents, 0),
-        currency: list[0].currency,
-        date: list[0].date,
-        status: 'found',
-        foundDate: list[0].date,
-        orders: list.map((o) => ({ id: o.id, cents: o.cents, currency: o.currency, date: o.date, dateRaw: o.dateRaw, store: o.store, status: o.status })),
-      }));
-      saveBatch();
-      setStatus(esc(state.batch.length
-        ? I.plural(state.batch.length, 'plural.invoicesPrepared', { orders: orders(inRange.length) })
-        : I.t('batch.rangeEmpty')), state.batch.length ? 'ok' : 'bad');
+      // 3. orders of the same checkouts that AliExpress skipped in the list
+      const days = [...new Set([...entries.values()].map((e) => e.date))].filter(inPeriod).sort();
+      const found = await probeSiblings(days, (text) => monthSay(esc(text)), {
+        orders: [...entries.values()],
+        known: pageOrders().map((o) => o.id).concat([...entries.keys()]),
+        max: MAX_PROBES_MONTH,
+      });
+      for (const f of found) {
+        const entry = receiptCache.has(f.id) ? monthEntry(f, receiptCache.get(f.id)) : null;
+        if (entry) entries.set(entry.id, entry);
+      }
+      // 4. one row per payment (or per day, per order)
+      m.orders = Object.fromEntries(entries);
+      m.loaded = { from: p.from, to: p.to, period: p.period, custom: p.custom, mode: m.mode };
+      m.rows = groupRows(m.mode);
+      saveMonth(true);
+      // receipts that could not be loaded are named above the payments, which are without those orders
+      monthNote = failed.length ? { html: failedHtml(failed, '', I.t('month.partly')), kind: 'warn' }
+        : entries.size ? { html: '', kind: '' } : { html: esc(I.t('batch.rangeEmpty')), kind: 'bad' };
+    } catch (e) {
+      monthSay(contextError(e) + reportFor(e), 'bad');
     } finally {
       state.busy = false;
       renderPanel();
     }
+  }
+
+  /** The orders of a row, the oldest payment first, then by number. */
+  function rowOrders(row) {
+    return row.ids.map((id) => state.month.orders[id]).filter(Boolean)
+      .sort((a, b) => String(a.date).localeCompare(String(b.date)) || a.id.length - b.id.length || a.id.localeCompare(b.id));
+  }
+
+  /** Sums and days of a row: what the bank charged, the money refunded, the first and the last day of payment. */
+  function rowInfo(row) {
+    const list = rowOrders(row);
+    const dates = list.map((o) => o.date).filter(Boolean).sort();
+    const counts = new Map();
+    for (const o of list) counts.set(o.currency, (counts.get(o.currency) || 0) + 1);
+    return {
+      list,
+      cents: list.reduce((sum, o) => sum + o.cents, 0),
+      refund: list.reduce((sum, o) => sum + (o.refund || 0), 0),
+      refunded: list.filter((o) => o.refund > 0),
+      first: dates[0] || null,
+      last: dates[dates.length - 1] || null,
+      currency: topCurrency(counts) || 'EUR',
+    };
+  }
+
+  /** The rows against the pasted bank statement: the paired line of every payment and refund, and the lines left. */
+  function monthMatch(infos) {
+    const lines = A.parsePayments(state.month.statement).filter((l) => l.cents);
+    const res = A.matchStatement(lines,
+      infos.map((x) => ({ cents: x.cents, date: x.last, currency: x.currency })),
+      infos.map((x) => (x.refund ? { cents: x.refund, date: x.last, currency: x.currency } : null)));
+    return {
+      lines,
+      pay: res.payments.map((j) => (j < 0 ? null : lines[j])),
+      back: res.refunds.map((j) => (j < 0 ? null : lines[j])),
+      unused: res.unused.map((j) => lines[j]),
+    };
+  }
+
+  /** "5 invoices and 1 credit note" */
+  function documentsText(invoices, credits) {
+    const inv = I.plural(invoices, 'plural.invoices');
+    return credits ? I.t('month.total', { invoices: inv, credits: I.plural(credits, 'plural.creditNotes') }) : inv;
+  }
+
+  function tag(text, kind) {
+    return `<span class="alifa-tag alifa-tag-${kind}">${esc(text)}</span>`;
+  }
+
+  /** "✓ on the statement 22/11" (a payment posted after the end of the month shows the day of the next month). */
+  function statementTag(line) {
+    if (!line) return tag(I.t('month.notInStatement'), 'warn');
+    return tag(line.date ? I.t('month.inStatement', { date: shortDate(line.date) }) : I.t('month.inStatementAny'), 'ok');
+  }
+
+  /** "invoice already made 3/12, AE-20261103-6663", or a warning that some of the orders are on another invoice. */
+  function madeTag(made, key) {
+    if (!made) return '';
+    if (made.partly) return tag(I.t('month.partlyInvoiced'), 'warn');
+    return tag(I.t(key, { date: shortDate(made.date), number: made.number }), 'done');
+  }
+
+  /** "Make again" at a document made before that is not ticked. */
+  function againButton(attr, i) {
+    return `<button type="button" ${attr}="${i}">${esc(I.t('month.again'))}</button>`;
+  }
+
+  function paymentRow(row, i, x, match, made) {
+    const days = x.first !== x.last ? `${shortDate(x.first)} - ${shortDate(x.last)}` : shortDate(x.last);
+    const stores = [...new Set(x.list.map((o) => o.store).filter(Boolean))];
+    const storeText = stores.length > 3 ? `${stores.slice(0, 2).join(', ')}, +${stores.length - 2}` : stores.join(', ');
+    const missing = x.list.some((o) => o.auto) ? ` <i>${esc(I.t('list.wasMissing'))}</i>` : '';
+    const check = match.lines.length ? statementTag(match.pay[i]) : '';
+    const button = (attr, key, title) => `<button type="button" ${attr}="${i}" title="${esc(I.t(title))}">${esc(I.t(key))}</button>`;
+    const acts = (isMade(made.invoice) && !row.on ? againButton('data-m-again', i) : '') +
+      (x.list.length > 1 ? button('data-m-split', 'month.split', 'month.splitTitle') : '') +
+      (i > 0 ? button('data-m-join', 'month.join', 'month.joinTitle') : '') +
+      button('data-m-show', 'month.show', 'batch.selectTitle');
+    return `<li class="alifa-m-row${row.on ? '' : ' alifa-m-off'}">` +
+      `<input type="checkbox" data-m-on="${i}"${row.on ? ' checked' : ''} title="${esc(I.t('month.includeTitle'))}" aria-label="${esc(I.t('month.includeTitle'))}">` +
+      `<div class="alifa-m-main"><div><b>${esc(days)}</b> · ${esc(orders(x.list.length))}</div>` +
+      `<div class="alifa-m-sub">${esc(storeText)}${missing}</div>${madeTag(made.invoice, 'month.invoiced')}${check}` +
+      `<div class="alifa-m-acts">${acts}</div></div>` +
+      `<span class="alifa-m-sum">${esc(I.money(x.cents, x.currency))}</span></li>`;
+  }
+
+  /** The credit note of a payment with refunded orders, right under it. */
+  function creditRow(row, i, x, match, made) {
+    if (!x.refund) return '';
+    const day = x.refunded.map((o) => o.date).filter(Boolean).sort().pop() || x.last;
+    const check = match.lines.length ? statementTag(match.back[i]) : '';
+    const acts = isMade(made.credit) && !row.credit ? againButton('data-m-again-credit', i) : '';
+    return `<li class="alifa-m-row alifa-m-credit${row.credit ? '' : ' alifa-m-off'}">` +
+      `<input type="checkbox" data-m-credit="${i}"${row.credit ? ' checked' : ''} title="${esc(I.t('month.includeCreditTitle'))}" aria-label="${esc(I.t('month.includeCreditTitle'))}">` +
+      `<div class="alifa-m-main"><div><b>${esc(I.t('inv.typeCredit'))}</b></div>` +
+      `<div class="alifa-m-sub">${esc(I.plural(x.refunded.length, 'plural.refundFor', { date: shortDate(day) }))}</div>` +
+      `${madeTag(made.credit, 'month.creditInvoiced')}${check}<div class="alifa-m-acts">${acts}</div></div>` +
+      `<span class="alifa-m-sum">${esc(I.money(-x.refund, x.currency))}</span></li>`;
+  }
+
+  /**
+   * What was loaded and, with a statement, how many payments are on it and which of its lines have no payment.
+   * The rows show the rest (orders AliExpress skipped, the day on the statement, documents made before).
+   */
+  function monthSummary(match) {
+    const m = state.month;
+    const groups = I.plural(m.rows.length, m.loaded.mode === 'payment' ? 'plural.payments' : 'plural.invoices');
+    let text = I.t('month.loaded', { period: periodLabel(m.loaded), orders: orders(Object.keys(m.orders).length), payments: groups });
+    if (match.lines.length) {
+      text += ' ' + I.t('month.statementCount', { ok: match.pay.filter(Boolean).length, n: m.rows.length });
+      if (match.unused.length) {
+        const lines = match.unused.slice(0, 3).map((l) => l.line).join('; ') + (match.unused.length > 3 ? '; …' : '');
+        text += ' ' + I.plural(match.unused.length, 'plural.statementUnused', { lines });
+      }
+    }
+    return text;
+  }
+
+  function renderMonth() {
+    if (!panel) return;
+    const m = state.month;
+    const box = panel.querySelector('.alifa-month-status');
+    const list = panel.querySelector('.alifa-month-list');
+    const foot = panel.querySelector('.alifa-month-foot');
+    panel.querySelector('.alifa-month-load').disabled = state.busy;
+    const p = m.loaded || monthPeriod() || { custom: true };
+    panel.querySelector('.alifa-month-export').textContent = I.t(p.custom ? 'month.exportPeriod' : 'month.exportMonth');
+    let summary = '';
+    if (!m.rows || !m.rows.length) {
+      list.innerHTML = '';
+      foot.hidden = true;
+    } else {
+      const infos = m.rows.map(rowInfo);
+      const match = monthMatch(infos);
+      const made = infos.map(madeOf);
+      list.innerHTML = m.rows.map((row, i) => paymentRow(row, i, infos[i], match, made[i]) + creditRow(row, i, infos[i], match, made[i])).join('');
+      let invoices = 0;
+      let credits = 0;
+      const sums = new Map();
+      const add = (cur, cents) => sums.set(cur, (sums.get(cur) || 0) + cents);
+      m.rows.forEach((row, i) => {
+        if (row.on) {
+          invoices++;
+          add(infos[i].currency, infos[i].cents);
+        }
+        if (row.credit && infos[i].refund) {
+          credits++;
+          add(infos[i].currency, -infos[i].refund);
+        }
+      });
+      panel.querySelector('.alifa-month-docs').textContent = documentsText(invoices, credits);
+      panel.querySelector('.alifa-month-sum').textContent = [...sums].map(([cur, cents]) => I.money(cents, cur)).join(' + ');
+      foot.hidden = false;
+      for (const b of foot.querySelectorAll('button')) b.disabled = state.busy || !(invoices + credits);
+      for (const b of list.querySelectorAll('button, input')) b.disabled = state.busy;
+      summary = monthSummary(match);
+    }
+    const html = monthNote.html || (summary ? esc(summary) : '');
+    box.className = 'alifa-month-status' + (monthNote.html ? (monthNote.kind ? ' alifa-' + monthNote.kind : '') : summary ? ' alifa-ok' : '');
+    box.innerHTML = html;
+  }
+
+  /** A change of the rows by hand: saved, and the summary shows again. */
+  function monthChanged() {
+    monthNote = { html: '', kind: '' };
+    saveMonth();
+    renderMonth();
+  }
+
+  /** Ticks the orders of a row on the page and fills in its amount and day, as "Select" of several payments. */
+  function showMonthRow(i) {
+    const row = state.month.rows && state.month.rows[i];
+    if (!row || state.busy) return;
+    const x = rowInfo(row);
+    state.selected.clear();
+    for (const o of x.list) {
+      const order = { id: o.id, cents: Number.isInteger(o.listCents) ? o.listCents : o.total, currency: o.currency, date: o.date, store: o.store, status: o.status };
+      state.selected.set(o.id, order);
+      // an order AliExpress skipped in the list is shown in the panel's list as such
+      if (o.auto && !state.extra.has(o.id)) state.extra.set(o.id, Object.assign({ auto: true, dateRaw: '' }, order));
+    }
+    state.bankCents = x.cents;
+    state.bankDate = x.last;
+    panel.querySelector('.alifa-bank').value = I.amount(x.cents);
+    panel.querySelector('.alifa-date').value = x.last || '';
+    saveSelection();
+    decorate();
+    renderPanel();
+    const first = orderElements().find((el) => el.classList.contains('alifa-selected'));
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /** Loads the receipts missing from the cache (e.g. after the tab was reloaded); false when one could not be loaded. */
+  async function ensureReceipts(list) {
+    const missing = list.filter((o) => !receiptCache.has(o.id));
+    const failed = [];
+    for (let i = 0; i < missing.length; i++) {
+      monthSay(esc(I.t('st.loadingReceipt', { i: i + 1, n: missing.length })));
+      try {
+        receiptCache.set(missing[i].id, await R.fetchReceipt(missing[i].id));
+      } catch (e) {
+        failed.push({ order: missing[i], error: e.message, code: e.code || null });
+      }
+      if (i < missing.length - 1) await sleep(300);
+    }
+    if (failed.length) {
+      monthSay(failedHtml(failed, ''), 'bad');
+      return false;
+    }
+    if (missing.length) saveMonth(true);
+    return true;
+  }
+
+  /** One payment for the invoice page (see invoiceData): its receipts, the bank amount, and what of it is made. */
+  function partData(p) {
+    return {
+      bankCents: p.pay ? p.pay.cents : null,
+      receipts: p.x.list.map((o) => receiptCache.get(o.id)),
+      listTotals: Object.fromEntries(p.x.list.filter((o) => Number.isInteger(o.listCents)).map((o) => [o.id, o.listCents])),
+      listStatus: Object.fromEntries(p.x.list.map((o) => [o.id, o.status || ''])),
+      invoice: p.row.on,
+      credit: !!(p.row.credit && p.x.refund),
+      creditDate: p.back && p.back.date ? p.back.date : undefined,
+    };
+  }
+
+  /**
+   * The ticked invoices and credit notes on one invoice page: it opens the print window for each of them in turn
+   * ('each'), shows all of them for one print ('pdf'), or downloads the CSV and the ISDOC files of all of them
+   * ('export'). One document alone opens as one invoice, printed from its page.
+   */
+  async function monthOutput(kind) {
+    const m = state.month;
+    if (state.busy || !m.rows) return;
+    const infos = m.rows.map(rowInfo);
+    const match = monthMatch(infos);
+    const parts = m.rows.map((row, i) => ({ row, x: infos[i], pay: match.pay[i], back: match.back[i] }))
+      .filter((p) => p.row.on || (p.row.credit && p.x.refund));
+    if (!parts.length) {
+      monthSay(esc(I.t('month.nothing')), 'bad');
+      return;
+    }
+    state.busy = true;
+    renderPanel();
+    try {
+      if (!(await ensureReceipts(parts.flatMap((p) => p.x.list)))) return;
+      const invoices = parts.filter((p) => p.row.on).length;
+      const credits = parts.filter((p) => p.row.credit && p.x.refund).length;
+      const docs = documentsText(invoices, credits);
+      const createdAt = new Date().toISOString();
+      if (kind !== 'export' && invoices + credits === 1) {
+        // one document: its type can still be switched on its page
+        await R.openDraft(Object.assign({ createdAt }, partData(parts[0]), { invoice: true, credit: true }, invoices ? {} : { docType: 'credit' }), false);
+      } else {
+        await R.openDraft({
+          createdAt, invoices: parts.map(partData), docType: 'all', period: m.loaded.period,
+          exportOnOpen: kind === 'export', printEach: kind === 'each',
+        }, false);
+      }
+      monthSay(esc(I.t('month.opened', { documents: docs })), 'ok');
+    } catch (e) {
+      monthSay(contextError(e) + reportFor(e), 'bad');
+    } finally {
+      state.busy = false;
+      renderPanel();
+    }
+  }
+
+  /** The controls of the section (called by buildPanel). */
+  function wireMonth() {
+    const m = state.month;
+    const box = panel.querySelector('.alifa-month');
+    box.addEventListener('toggle', () => {
+      m.open = box.open;
+      saveMonth();
+    });
+    const pick = panel.querySelector('.alifa-month-pick');
+    if (!m.pick || pick.value !== m.pick) m.pick = pick.value;
+    const custom = panel.querySelector('.alifa-month-custom');
+    const from = panel.querySelector('.alifa-month-custom .alifa-range-from');
+    const to = panel.querySelector('.alifa-month-custom .alifa-range-to');
+    from.value = m.from;
+    to.value = m.to;
+    pick.addEventListener('change', () => {
+      m.pick = pick.value;
+      custom.hidden = m.pick !== 'custom';
+      saveMonth();
+      renderMonth();
+    });
+    from.addEventListener('change', () => {
+      m.from = ISO_DAY.test(from.value) ? from.value : '';
+      saveMonth();
+    });
+    to.addEventListener('change', () => {
+      m.to = ISO_DAY.test(to.value) ? to.value : '';
+      saveMonth();
+    });
+    const mode = panel.querySelector('.alifa-month-mode');
+    mode.value = m.mode;
+    mode.addEventListener('change', () => {
+      m.mode = MODES.includes(mode.value) ? mode.value : 'payment';
+      // the loaded orders are grouped again right away
+      if (m.loaded && m.rows && !state.busy) {
+        m.loaded.mode = m.mode;
+        m.rows = groupRows(m.mode);
+      }
+      monthChanged();
+    });
+    panel.querySelector('.alifa-month-load').addEventListener('click', loadMonth);
+    const statement = panel.querySelector('.alifa-month-statement');
+    statement.value = m.statement;
+    statement.addEventListener('input', () => {
+      m.statement = statement.value;
+      monthChanged();
+    });
+    const list = panel.querySelector('.alifa-month-list');
+    list.addEventListener('change', (e) => {
+      const box = e.target.closest('[data-m-on], [data-m-credit]');
+      if (!box || !m.rows || state.busy) return;
+      const invoice = box.dataset.mOn !== undefined;
+      const row = m.rows[Number(invoice ? box.dataset.mOn : box.dataset.mCredit)];
+      if (!row) return;
+      if (invoice) {
+        row.on = box.checked;
+        row.credit = box.checked; // the credit note of a payment left out is left out too (it can be ticked again)
+      } else {
+        row.credit = box.checked;
+      }
+      monthChanged();
+    });
+    list.addEventListener('click', (e) => {
+      if (state.busy || !m.rows) return;
+      const split = e.target.closest('[data-m-split]');
+      const join = e.target.closest('[data-m-join]');
+      const show = e.target.closest('[data-m-show]');
+      const again = e.target.closest('[data-m-again], [data-m-again-credit]');
+      if (split) {
+        const i = Number(split.dataset.mSplit);
+        const row = m.rows[i];
+        if (!row || row.ids.length < 2) return;
+        // an order already on an invoice of its own stays unticked
+        m.rows.splice(i, 1, ...rowOrders(row).map((o) => {
+          const one = newRow([o.id]);
+          return { ids: one.ids, on: row.on && one.on, credit: row.credit && one.credit };
+        }));
+        monthChanged();
+      } else if (again) {
+        // a document made before is made once more
+        const credit = again.dataset.mAgainCredit !== undefined;
+        const row = m.rows[Number(credit ? again.dataset.mAgainCredit : again.dataset.mAgain)];
+        if (!row) return;
+        if (credit) row.credit = true;
+        else row.on = true;
+        monthChanged();
+      } else if (join) {
+        const i = Number(join.dataset.mJoin);
+        if (!(i > 0 && m.rows[i] && m.rows[i - 1])) return;
+        const prev = m.rows[i - 1];
+        const row = m.rows[i];
+        m.rows.splice(i - 1, 2, { ids: prev.ids.concat(row.ids), on: prev.on || row.on, credit: prev.credit || row.credit });
+        monthChanged();
+      } else if (show) {
+        showMonthRow(Number(show.dataset.mShow));
+      }
+    });
+    panel.querySelector('.alifa-month-each').addEventListener('click', () => monthOutput('each'));
+    panel.querySelector('.alifa-month-pdf').addEventListener('click', () => monthOutput('pdf'));
+    panel.querySelector('.alifa-month-export').addEventListener('click', () => monthOutput('export'));
   }
 
   // ---------------------------------------------------------------- start
@@ -1037,12 +1675,23 @@
     await loadSettings();
     restoreSelection();
     restoreBatch();
+    restoreMonth();
     buildPanel();
     decorate();
     renderPanel();
     try {
+      // the documents made before; an invoice printed meanwhile shows at its payment right away
+      chrome.storage.local.get(INVOICED_KEY).then((r) => {
+        invoiced = A.invoicedIndex(r[INVOICED_KEY]);
+        renderMonth();
+      }, () => {});
       chrome.storage.onChanged.addListener(async (changes, area) => {
-        if (area !== 'local' || !changes[S.KEY]) return;
+        if (area !== 'local') return;
+        if (changes[INVOICED_KEY]) {
+          invoiced = A.invoicedIndex(changes[INVOICED_KEY].newValue);
+          renderMonth();
+        }
+        if (!changes[S.KEY]) return;
         const before = I.lang();
         await loadSettings();
         if (I.lang() !== before) refreshLanguage();

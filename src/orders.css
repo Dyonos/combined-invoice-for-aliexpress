@@ -282,8 +282,53 @@
 #alifa-detail .alifa-detail-status:empty { display: none; }
 #alifa-detail .alifa-detail-status a { color: inherit; font-weight: 600; }
 
-/* all orders of a period */
-#alifa-panel .alifa-range { display: grid; gap: 4px; }
+/* invoices for a month: the panel is wider while the payments of a month are listed */
+#alifa-panel:has(.alifa-month[open] .alifa-month-list:not(:empty)) { width: 380px; }
+#alifa-panel .alifa-month { padding-top: 8px; border-top: 1px solid #eee; }
+#alifa-panel .alifa-month > summary { font-weight: 600; cursor: pointer; }
+#alifa-panel .alifa-month-body { display: grid; gap: 6px; margin-top: 6px; }
 #alifa-panel .alifa-range-row { display: flex; align-items: center; gap: 6px; }
+#alifa-panel .alifa-range-row[hidden] { display: none; }
 #alifa-panel .alifa-range-row input, #alifa-panel .alifa-range-row select { flex: 1; min-width: 0; height: 30px; padding: 0 6px; border: 1px solid #ccc; border-radius: 6px; font: inherit; font-size: 12px; }
-#alifa-panel .alifa-range-load { height: auto; min-height: 30px; padding: 4px 10px; font-size: 12px; }
+#alifa-panel .alifa-month-load { height: auto; min-height: 30px; padding: 4px 10px; font-size: 12px; }
+#alifa-panel .alifa-month-bank { padding: 4px 8px; border: 1px solid #eee; border-radius: 8px; }
+#alifa-panel .alifa-month-bank summary { color: #555; font-size: 12px; font-weight: 600; cursor: pointer; }
+#alifa-panel .alifa-month-bank .alifa-batch-input { margin-top: 4px; }
+#alifa-panel .alifa-month-bank .alifa-muted { display: block; font-size: 11.5px; }
+#alifa-panel .alifa-month-status:empty { display: none; }
+#alifa-panel .alifa-month-status { padding: 7px 9px; border-radius: 8px; background: #f6f6f6; font-size: 12px; }
+#alifa-panel .alifa-month-status.alifa-ok { background: #e9f7ee; color: #222; font-weight: 400; }
+#alifa-panel .alifa-month-status.alifa-bad { background: #fdeeea; }
+#alifa-panel .alifa-month-status.alifa-warn { background: #fff6dd; color: #6b4a00; }
+#alifa-panel .alifa-month-list { max-height: 340px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+#alifa-panel .alifa-month-list:empty { display: none; }
+#alifa-panel .alifa-m-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: start;
+  padding: 6px 0;
+  border-top: 1px solid #f0f0f0;
+  font-size: 12px;
+}
+#alifa-panel .alifa-m-row input { margin: 2px 0 0; accent-color: #e62e04; cursor: pointer; }
+#alifa-panel .alifa-m-main { min-width: 0; }
+#alifa-panel .alifa-m-sub { overflow: hidden; color: #666; white-space: nowrap; text-overflow: ellipsis; }
+#alifa-panel .alifa-m-sub i { color: #9a6700; font-style: normal; }
+#alifa-panel .alifa-m-sum { font-weight: 700; white-space: nowrap; }
+#alifa-panel .alifa-m-credit .alifa-m-sum { color: #3446b3; }
+#alifa-panel .alifa-m-off .alifa-m-main, #alifa-panel .alifa-m-off .alifa-m-sum { opacity: 0.45; }
+#alifa-panel .alifa-tag { display: inline-block; margin: 3px 4px 0 0; padding: 1px 7px; border-radius: 10px; font-size: 11px; }
+#alifa-panel .alifa-tag-ok { background: #e9f7ee; color: #1a7f37; }
+#alifa-panel .alifa-tag-warn { background: #fff6dd; color: #6b4a00; }
+#alifa-panel .alifa-tag-done { background: #eceff4; color: #3d4757; }
+#alifa-panel .alifa-m-acts:empty { display: none; }
+#alifa-panel .alifa-m-acts { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; }
+#alifa-panel .alifa-m-acts button { padding: 0; border: 0; background: none; color: #c4320a; font: inherit; font-size: 11.5px; text-decoration: underline; cursor: pointer; }
+#alifa-panel .alifa-m-acts button:disabled { opacity: 0.5; cursor: default; }
+#alifa-panel .alifa-month-foot { display: grid; gap: 6px; }
+#alifa-panel .alifa-month-foot[hidden] { display: none; }
+#alifa-panel .alifa-month-total { display: flex; justify-content: space-between; gap: 8px; padding-top: 6px; border-top: 2px solid #ddd; font-weight: 700; }
+#alifa-panel .alifa-month-out { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#alifa-panel .alifa-month-out .alifa-btn { height: auto; min-height: 32px; padding: 5px 8px; font-size: 12px; }
+#alifa-panel .alifa-month-out .alifa-month-each { grid-column: 1 / -1; }

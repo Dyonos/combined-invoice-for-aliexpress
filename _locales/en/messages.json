@@ -3,7 +3,7 @@
     "message": "Combined Invoice Generator for AliExpress"
   },
   "extDescription": {
-    "message": "AliExpress invoice for one or more orders: one combined invoice that matches your bank payment, as PDF, CSV or ISDOC."
+    "message": "AliExpress invoice that matches your bank payment to the cent, for one or more orders or a whole month. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Combined Invoice Generator for AliExpress - open My orders"

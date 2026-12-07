@@ -3,7 +3,7 @@
     "message": "AliExpress összesítő számla"
   },
   "extDescription": {
-    "message": "AliExpress-számla egy vagy több rendelésről: egyetlen összesítő számla a banki fizetés összegével, PDF, CSV vagy ISDOC formátumban."
+    "message": "AliExpress összesítő számla: fillérre egyezik a banki fizetéssel, egy vagy több rendelésről vagy egész hónapra. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "AliExpress összesítő számla - Rendeléseim megnyitása"

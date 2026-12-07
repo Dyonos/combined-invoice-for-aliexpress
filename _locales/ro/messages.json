@@ -3,7 +3,7 @@
     "message": "Factură combinată pentru AliExpress"
   },
   "extDescription": {
-    "message": "Factură AliExpress pentru una sau mai multe comenzi: o factură combinată, cu totalul egal cu plata bancară, în PDF, CSV sau ISDOC."
+    "message": "Factură AliExpress cu totalul plății bancare, exact la cent, pentru una sau mai multe comenzi ori o lună întreagă. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Factură combinată pentru AliExpress - deschideți Comenzile mele"

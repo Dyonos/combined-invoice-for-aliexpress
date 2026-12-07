@@ -14,7 +14,9 @@
 
   /**
    * Invoices of a draft: one invoice, or several invoices opened on one page ({ invoices: [draft, ...] }).
-   * Returns [{ orders (normalized receipts), bankCents, listTotals, listStatus }].
+   * A payment of the invoices of a month can leave out its invoice (invoice: false) or its credit note
+   * (credit: false), and its credit note can have the day the bank posted the refund (creditDate).
+   * Returns [{ orders (normalized receipts), bankCents, listTotals, listStatus, invoice, credit, creditDate }].
    */
   function draftParts(draft) {
     if (!draft) return [];
@@ -24,6 +26,9 @@
       bankCents: Number.isInteger(p.bankCents) ? p.bankCents : null,
       listTotals: p.listTotals && typeof p.listTotals === 'object' ? p.listTotals : {},
       listStatus: p.listStatus && typeof p.listStatus === 'object' ? p.listStatus : {},
+      invoice: p.invoice !== false,
+      credit: p.credit !== false,
+      creditDate: /^\d{4}-\d{2}-\d{2}$/.test(p.creditDate || '') ? p.creditDate : null,
     }));
   }
 
@@ -107,13 +112,15 @@
    * The documents shown on the invoice page, in the invoice language.
    * parts: from draftParts(). opts: {
    *   lang (invoice language), settings, profileId, title (title field of the toolbar), mode ('detail' | 'allocated'),
-   *   euWarehouse, shipNote (the two checkboxes), docType ('invoice' | 'credit'), show ({ logo, images, stores, status, dates }),
+   *   euWarehouse, shipNote (the two checkboxes), docType ('invoice' | 'credit' | 'all': the invoice of every payment and
+   *   right after it its credit note), show ({ logo, images, stores, status, dates }),
    *   date (typed date of issue, '' = automatic), today ('YYYY-MM-DD'),
    *   edits (edited texts: item names by "orderId:ref", charge labels by "orderId:c:key"),
    *   numbers (typed numbers by "invoice:<k>" and "credit:<k>"),
    *   changes (quantities, prices, amounts and added lines by order ID, see A.applyOrderChanges)
    * }
-   * A credit note is made only for an invoice with refunded orders. Every line of a document belongs to an order;
+   * A credit note is made only for an invoice with refunded orders, and a payment can leave out its invoice or its
+   * credit note (draftParts). Every line of a document belongs to an order;
    * the lines of an order add up to its total and the orders to the total of the document.
    */
   function buildDocuments(parts, opts) {
@@ -125,10 +132,8 @@
     const edits = opts.edits || {};
     const numbers = opts.numbers || {};
     const changes = opts.changes || {};
-    // quantities, prices and amounts are changed and lines added in the view with separate lines of an invoice
-    const editable = opts.docType !== 'credit' && opts.mode !== 'allocated';
-    const credit = opts.docType === 'credit';
-    const type = credit ? 'credit' : 'invoice';
+    // the invoice, the credit note, or both for every payment
+    const kinds = opts.docType === 'all' ? [false, true] : [opts.docType === 'credit'];
     const prefix = settings.numberPrefix || 'AE';
     const profile = settings.profiles.find((p) => p.id === opts.profileId) || settings.profiles[0];
     const supplier = supplierText(lang, settings).split('\n');
@@ -144,17 +149,29 @@
 
     parts.forEach((part, k) => {
       const inv = A.combine(part.orders.map((o) => A.applyOrderChanges(o, changes[o.orderId])), { bankCents: part.bankCents, mode: opts.mode });
-      const cur = inv.currency;
-      const money = (c) => I.moneyIn(lang, c, cur);
-      // combined orders are paid on one day: issue date = payment date = order date; a credit note is issued today
+      // combined orders are paid on one day: issue date = payment date = order date
       const docDate = inv.lastPaidDate || inv.firstPaidDate || opts.today;
       // the automatic number has the amount paid by the receipts (the bank payment), also after changes in the lines
       const receiptPaidCents = part.orders.reduce((sum, o) => sum + o.paidCents, 0);
       const autoInvoiceNo = invoiceNo(`${prefix}-${docDate.replace(/-/g, '')}-${receiptPaidCents}`);
       const refunded = inv.orders.filter((o) => o.refund && o.refund.cents);
-      if (credit && !refunded.length) return;
       const refundCents = refunded.reduce((sum, o) => sum + o.refund.cents, 0);
-      const issueDate = opts.date || (credit ? opts.today : docDate);
+      for (const credit of kinds) {
+        if (credit ? !refunded.length || part.credit === false : part.invoice === false) continue;
+        docs.push(documentOf(part, k, inv, credit, docDate, autoInvoiceNo, refunded, refundCents));
+      }
+    });
+    return docs;
+
+    /** The invoice or the credit note of one payment. */
+    function documentOf(part, k, inv, credit, docDate, autoInvoiceNo, refunded, refundCents) {
+      const type = credit ? 'credit' : 'invoice';
+      // quantities, prices and amounts are changed and lines added in the view with separate lines of an invoice
+      const editable = !credit && opts.mode !== 'allocated';
+      const cur = inv.currency;
+      const money = (c) => I.moneyIn(lang, c, cur);
+      // a credit note is issued today, or on the day the bank posted the refund (the invoices of a month)
+      const issueDate = opts.date || (credit ? part.creditDate || opts.today : docDate);
       const autoNumber = credit ? creditNo(`${prefix}-CN-${issueDate.replace(/-/g, '')}-${refundCents}`) : autoInvoiceNo;
 
       // order heading: the stores, status and date when they are switched on
@@ -238,7 +255,7 @@
         opts.mode === 'allocated' ? allocationOf(o) : ''));
 
       const vatKnown = !credit && inv.includedTaxCents !== null && inv.includedTaxComplete;
-      docs.push({
+      return {
         k,
         type,
         credit,
@@ -273,9 +290,8 @@
         // for the checks and warnings on the page
         inv,
         part,
-      });
-    });
-    return docs;
+      };
+    }
   }
 
   /** Column names of the CSV export in the invoice language. */
@@ -303,5 +319,18 @@
     };
   }
 
-  return { draftParts, buildDocuments, titleFor, isDefaultTitle, settingText, supplierText, decimalSeparator, localeOf, csvLabels };
+  /**
+   * Name of the file of one document (the title of its page, which the print window offers as the name of the PDF),
+   * so the files of a folder sort by date: "2026-11-03 AliExpress 66.63 EUR AE-20261103-6663", a credit note
+   * "2026-12-01 AliExpress Credit note -8.16 EUR AE-CN-20261201-816" (its name in the invoice language).
+   */
+  function fileTitle(d, lang) {
+    const date = (d.credit ? d.issueDate : d.paymentDate || d.issueDate) || '';
+    const cents = d.credit ? d.totalCents : d.paidCents;
+    const amount = (cents < 0 ? '-' : '') + (Math.abs(cents) / 100).toFixed(2);
+    const kind = d.credit ? I.tIn(lang, 'doc.creditNote') + ' ' : '';
+    return `${date} AliExpress ${kind}${amount} ${d.currency} ${d.number}`.trim();
+  }
+
+  return { draftParts, buildDocuments, titleFor, isDefaultTitle, settingText, supplierText, decimalSeparator, localeOf, csvLabels, fileTitle };
 });

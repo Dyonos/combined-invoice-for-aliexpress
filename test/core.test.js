@@ -313,3 +313,95 @@ test('ratingStore: Firefox Add-ons by the add-on ID and the installation type', 
   assert.equal(A.ratingStore('https://clients2.google.com/service/update2/crx', gecko, 'normal'), null);
   assert.equal(A.ratingStore(undefined, 'bad id/with slash@x', 'normal'), null);
 });
+
+test('payments of a month: the orders of one checkout on one day are one payment', () => {
+  const orders = F.monthReceipts.map((r) => A.normalizeReceipt(r))
+    .filter((o) => o.paidDate >= '2026-11-01' && o.paidDate <= '2026-11-30')
+    .map((o) => ({ id: o.orderId, date: o.paidDate, cents: o.paidCents }));
+  const groups = A.groupPayments(orders);
+  assert.deepEqual(groups.map((g) => [g.date, g.orders.length, g.orders.reduce((a, o) => a + o.cents, 0)]), [
+    ['2026-11-03', 3, 6663], ['2026-11-05', 1, 1386], ['2026-11-12', 2, 5166], ['2026-11-21', 2, 3770],
+    ['2026-11-30', 4, 12040], ['2026-11-30', 1, 999],
+  ]);
+  // an order missing in the middle of a checkout breaks the chain
+  const without = A.groupPayments(orders.filter((o) => o.id !== '8000000000120007'));
+  assert.deepEqual(without.filter((g) => g.date === '2026-11-03').map((g) => g.orders.map((o) => o.id)),
+    [['8000000000100007'], ['8000000000140007']]);
+  // the order of the list does not matter, and the same order twice counts once
+  assert.deepEqual(A.groupPayments(orders.concat(orders).reverse()).map((g) => g.orders.length), [3, 1, 2, 2, 4, 1]);
+  assert.deepEqual(groups[0].orders.map((o) => o.id), ['8000000000100007', '8000000000120007', '8000000000140007']);
+  // one invoice per day or per order
+  assert.deepEqual(A.groupPayments(orders, 'day').map((g) => g.orders.length), [3, 1, 2, 2, 5]);
+  assert.equal(A.groupPayments(orders, 'order').length, 13);
+  // numbers of different length, and made-up IDs that are not numbers: each a payment of its own
+  assert.equal(A.groupPayments([{ id: '980007', date: '2026-11-01' }, { id: '1000007', date: '2026-11-01' }]).length, 1);
+  assert.equal(A.groupPayments([{ id: 'a', date: '2026-11-01' }, { id: 'b', date: '2026-11-01' }]).length, 2);
+  assert.deepEqual(A.groupPayments([]), []);
+});
+
+test('bank statement: a payment pairs with its amount posted 0-3 days later, a refund after its payment', () => {
+  const lines = A.parsePayments(F.monthStatement);
+  const payments = [
+    { cents: 6663, date: '2026-11-03' }, { cents: 1386, date: '2026-11-05' }, { cents: 5166, date: '2026-11-12' },
+    { cents: 3770, date: '2026-11-21' }, { cents: 12040, date: '2026-11-30' }, { cents: 999, date: '2026-11-30' },
+  ];
+  const m = A.matchStatement(lines, payments, [{ cents: 816, date: '2026-11-12' }]);
+  // 21 Nov posted on 22 Nov, 30 Nov posted on 1 Dec in the next month; 12 Nov is not on the statement
+  assert.deepEqual(m.payments.map((j) => (j < 0 ? null : lines[j].date)),
+    ['2026-11-03', '2026-11-05', null, '2026-11-22', '2026-12-01', '2026-11-30']);
+  assert.deepEqual(m.refunds.map((j) => lines[j].date), ['2026-11-18']);
+  assert.deepEqual(m.unused, []);
+
+  const at = (text, list, refunds) => {
+    const l = A.parsePayments(text);
+    const r = A.matchStatement(l, list, refunds);
+    return { pay: r.payments.map((j) => (j < 0 ? null : l[j].line)), back: r.refunds.map((j) => (j < 0 ? null : l[j].line)), unused: r.unused.map((j) => l[j].line) };
+  };
+  // 4 days later or a day before is another payment
+  assert.deepEqual(at('10,00 05.11.2026\n10,00 31.10.2026', [{ cents: 1000, date: '2026-11-01' }]).pay, [null]);
+  assert.deepEqual(at('10,00 04.11.2026', [{ cents: 1000, date: '2026-11-01' }]).pay, ['10,00 04.11.2026']);
+  // the same amount twice: every payment gets a line of its own
+  assert.deepEqual(at('5,00 03.11.2026\n5,00 06.11.2026', [{ cents: 500, date: '2026-11-01' }, { cents: 500, date: '2026-11-03' }]).pay,
+    ['5,00 03.11.2026', '5,00 06.11.2026']);
+  // a refund does not take the line of a payment, and not a line from before its payment
+  const both = at('8,16 12.11.2026\n8,16 18.11.2026', [{ cents: 816, date: '2026-11-12' }], [{ cents: 816, date: '2026-11-12' }]);
+  assert.deepEqual([both.pay, both.back], [['8,16 12.11.2026'], ['8,16 18.11.2026']]);
+  assert.deepEqual(at('8,16 10.11.2026', [], [{ cents: 816, date: '2026-11-12' }]).back, [null]);
+  // another currency does not pair; the lines left over are listed
+  const usd = at('37,70 USD 22.11.2026\nno amount', [{ cents: 3770, date: '2026-11-21', currency: 'EUR' }]);
+  assert.deepEqual([usd.pay, usd.unused], [[null], ['37,70 USD 22.11.2026']]);
+  // a line without a date pairs by the amount, after the lines with a date
+  assert.deepEqual(at('12,34\n12,34 03.11.2026', [{ cents: 1234, date: '2026-11-02' }]).pay, ['12,34 03.11.2026']);
+  assert.deepEqual(at('12,34', [{ cents: 1234, date: '2026-11-02' }]).pay, ['12,34']);
+  assert.equal(A.daysBetween('2026-11-30', '2026-12-01'), 1);
+  assert.equal(A.daysBetween('2026-03-29', '2026-03-28'), -1);
+});
+
+test('documents made before: by their orders, kept for about 18 months', () => {
+  const made = A.markInvoiced(null, [
+    { type: 'invoice', orderIds: ['8000000000120007', '8000000000100007'], number: 'AE-20261103-6663' },
+    { type: 'credit', orderIds: ['8000000000320007'], number: 'AE-CN-20261118-816' },
+    { type: 'invoice', orderIds: [], number: 'nothing' },
+  ], '2026-12-03');
+  assert.deepEqual(made, {
+    'invoice:8000000000100007,8000000000120007': { n: 'AE-20261103-6663', d: '2026-12-03' },
+    'credit:8000000000320007': { n: 'AE-CN-20261118-816', d: '2026-12-03' },
+  });
+  const index = A.invoicedIndex(made);
+  // the same orders in any order; some of them only; a credit note is not an invoice
+  assert.deepEqual(A.invoicedState(index, 'invoice', ['8000000000120007', '8000000000100007']), { number: 'AE-20261103-6663', date: '2026-12-03' });
+  assert.deepEqual(A.invoicedState(index, 'invoice', ['8000000000100007', '8000000000140007']), { partly: true });
+  assert.equal(A.invoicedState(index, 'invoice', ['8000000000320007']), null);
+  assert.deepEqual(A.invoicedState(index, 'credit', ['8000000000320007']), { number: 'AE-CN-20261118-816', date: '2026-12-03' });
+  assert.equal(A.invoicedState(index, 'credit', []), null);
+  // made again: the newer number and day; records older than 548 days and damaged ones go away
+  const later = A.markInvoiced(Object.assign({}, made, {
+    'invoice:1': { n: 'old', d: '2025-06-14' },
+    'invoice:2': { n: 'kept', d: '2025-06-15' },
+    'invoice:3': 'broken',
+    'other:4': { n: 'x', d: '2026-12-01' },
+  }), [{ type: 'credit', orderIds: ['8000000000320007'], number: 'CN-2' }], '2026-12-15');
+  assert.deepEqual(Object.keys(later).sort(), ['credit:8000000000320007', 'invoice:2', 'invoice:8000000000100007,8000000000120007']);
+  assert.deepEqual(later['credit:8000000000320007'], { n: 'CN-2', d: '2026-12-15' });
+  assert.equal(A.invoicedKey('invoice', ['2', '10', '2']), 'invoice:10,2');
+});

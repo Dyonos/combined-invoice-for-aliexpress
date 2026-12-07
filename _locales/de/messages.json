@@ -3,7 +3,7 @@
     "message": "Rechnung und Sammelrechnung für AliExpress"
   },
   "extDescription": {
-    "message": "AliExpress-Rechnung für eine oder mehrere Bestellungen: eine Sammelrechnung, die zur Bankzahlung passt, als PDF, CSV oder ISDOC."
+    "message": "Rechnung oder Sammelrechnung für AliExpress, die centgenau zur Bankzahlung passt - auch für einen ganzen Monat. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Rechnung und Sammelrechnung für AliExpress - Meine Bestellungen öffnen"

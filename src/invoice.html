@@ -37,7 +37,7 @@
         <input id="docDate" type="date">
       </label>
       <label id="docTypeWrap" hidden><span data-i18n="inv.docType"></span>
-        <select id="docType"><option value="invoice" data-i18n="inv.typeInvoice"></option><option value="credit" data-i18n="inv.typeCredit"></option></select>
+        <select id="docType"><option value="invoice" data-i18n="inv.typeInvoice"></option><option value="credit" data-i18n="inv.typeCredit"></option><option value="all" data-i18n="inv.typeAll"></option></select>
       </label>
       <label id="bankWrap"><span data-i18n="inv.bank"></span>
         <span class="money-input"><input id="bank" type="text" inputmode="decimal" data-i18n-placeholder="panel.amountPlaceholder"> <span id="bankCur">€</span></span>
@@ -61,6 +61,7 @@
       <button id="settings" type="button" class="btn" data-i18n="inv.settings"></button>
       <button id="csv" type="button" class="btn" data-i18n="inv.exportCsv" data-i18n-title="inv.exportCsvTitle"></button>
       <button id="isdoc" type="button" class="btn" data-i18n="inv.exportIsdoc" data-i18n-title="inv.exportIsdocTitle"></button>
+      <button id="each" type="button" class="btn" data-i18n="inv.saveEach" data-i18n-title="inv.saveEachTitle" hidden></button>
       <button id="print" type="button" class="btn primary" data-i18n="inv.print"></button>
     </div>
     <div class="tb-show show-row">
@@ -84,7 +85,16 @@
   <div id="miniBar" class="mini-bar no-print">
     <span id="miniCheck" class="mini-check"></span>
     <button id="showPanel" type="button" class="btn" data-i18n="inv.panelShow"></button>
+    <button id="each2" type="button" class="btn" data-i18n="inv.saveEach" data-i18n-title="inv.saveEachTitle" hidden></button>
     <button id="print2" type="button" class="btn primary" data-i18n="inv.print"></button>
+  </div>
+
+  <!-- "Save each as PDF": progress between two print windows -->
+  <div id="eachBar" class="each-bar no-print" role="status" hidden>
+    <span id="eachText"></span>
+    <button id="eachStop" type="button" class="btn" data-i18n="inv.saveEachStop" hidden></button>
+    <button id="eachGo" type="button" class="btn primary" data-i18n="inv.saveEachGoOn" hidden></button>
+    <button id="eachClose" type="button" class="each-close" data-i18n-title="inv.close" data-i18n-aria="inv.close" hidden>×</button>
   </div>
 
   <main id="doc"></main>

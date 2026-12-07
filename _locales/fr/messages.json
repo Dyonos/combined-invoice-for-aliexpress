@@ -3,7 +3,7 @@
     "message": "Facture groupée pour AliExpress"
   },
   "extDescription": {
-    "message": "Facture AliExpress pour une ou plusieurs commandes : une facture groupée au montant du paiement bancaire, en PDF, CSV ou ISDOC."
+    "message": "Facture AliExpress qui correspond au centime près au paiement bancaire, pour une ou plusieurs commandes ou un mois. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Facture groupée pour AliExpress - ouvrir Mes commandes"

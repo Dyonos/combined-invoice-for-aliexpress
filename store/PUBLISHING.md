@@ -73,8 +73,8 @@ newer and no data collection (`firefoxManifest()` in `tools/build-store.js`). Th
 2. Distribution **On this site**, upload the Firefox ZIP, platform **Firefox** only (the panel is made for the
    AliExpress website on a computer).
 3. Source code: **No**. The package is the source as it is, nothing is minified, bundled or generated.
-4. Describe Add-on: the name and the summary come from `_locales`. The description is in `store/listing.md`, without
-   the words about page numbers (Firefox prints none). Categories **Shopping** and **Download Management**, support
+4. Describe Add-on: the name and the summary come from `_locales`. The description is in `store/listing.md`.
+   Categories **Shopping** and **Download Management**, support
    website https://ingrep.featurebase.app (public feedback board, no account needed), homepage
    https://dyonos.github.io/combined-invoice-for-aliexpress/, license **MIT**. The extension sends no
    data, so a privacy policy is optional; the text of `PRIVACY.md` fits.

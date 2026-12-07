@@ -588,6 +588,177 @@
     return null;
   }
 
+  // ---------------------------------------------------------------- payments of a period
+
+  // Orders from one checkout get numbers in steps of 2 at the 5th-6th digit from the end
+  // (e.g. …10174321, …10194321, …10214321), and one checkout is one card payment.
+  const CHECKOUT_STEP = 20000n;
+
+  /** Order numbers in numeric order; numbers before other IDs (the made-up IDs of the tests). */
+  function byOrderNumber(a, b) {
+    const x = String(a.id);
+    const y = String(b.id);
+    const nx = /^\d+$/.test(x);
+    const ny = /^\d+$/.test(y);
+    if (nx && ny) return x.length - y.length || (x < y ? -1 : x > y ? 1 : 0);
+    if (nx !== ny) return nx ? -1 : 1;
+    return x.localeCompare(y);
+  }
+
+  /**
+   * The orders of a period as payments, one invoice each. mode 'payment' (the default): the orders of one day whose
+   * numbers form one chain in steps of CHECKOUT_STEP come from one checkout, so they are one payment; an order outside
+   * a chain is a payment of its own. 'day': all orders of a day. 'order': every order alone.
+   * list: [{ id, date ("YYYY-MM-DD", the day of the payment), ... }]. Returns [{ date, orders }], the oldest day first,
+   * the orders of a payment by number. The same ID twice counts once.
+   */
+  function groupPayments(list, mode) {
+    const days = new Map();
+    const seen = new Set();
+    for (const o of list || []) {
+      if (!o || !o.id || seen.has(String(o.id))) continue;
+      seen.add(String(o.id));
+      const day = o.date || '';
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(o);
+    }
+    const out = [];
+    for (const day of [...days.keys()].sort()) {
+      const orders = days.get(day).slice().sort(byOrderNumber);
+      if (mode === 'day') {
+        out.push({ date: day || null, orders });
+        continue;
+      }
+      let group = null;
+      let prev = null;
+      for (const o of orders) {
+        const n = /^\d+$/.test(String(o.id)) ? BigInt(o.id) : null;
+        if (mode !== 'order' && group && n !== null && prev !== null && n - prev === CHECKOUT_STEP) group.orders.push(o);
+        else out.push(group = { date: day || null, orders: [o] });
+        prev = n;
+      }
+    }
+    return out;
+  }
+
+  /** Days from one date to another: daysBetween("2026-11-30", "2026-12-01") = 1. */
+  function daysBetween(from, to) {
+    const utc = (s) => {
+      const [y, m, d] = String(s).split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    };
+    return Math.round((utc(to) - utc(from)) / 86400000);
+  }
+
+  /**
+   * Pairs the payments of a period with the lines of a bank statement (from parsePayments). A payment pairs with a
+   * line of the same amount to the cent posted on the day of the payment or up to maxDays (3) days later: banks often
+   * post a card payment a few days later, at the end of a month also in the next month. A refund (a credit note) pairs
+   * with a line of its amount posted on or after the day of its payment. Every line pairs once. The oldest payments
+   * pair first, each with the earliest line it can have; a line or a payment without a date pairs by the amount alone,
+   * after the dated lines. A line in another currency than the payment does not pair.
+   * payments, refunds: [{ cents, date, currency }].
+   * Returns { payments: [line index or -1], refunds: [line index or -1], unused: [indexes of lines with an amount] }.
+   */
+  function matchStatement(lines, payments, refunds, maxDays) {
+    const all = Array.isArray(lines) ? lines : [];
+    const max = Number.isInteger(maxDays) ? maxDays : 3;
+    const used = new Set();
+    const pair = (items, maxLag) => {
+      const out = items.map(() => -1);
+      const queue = items.map((p, i) => i).filter((i) => items[i] && Number.isInteger(items[i].cents) && items[i].cents > 0)
+        .sort((a, b) => String(items[a].date || '9999').localeCompare(String(items[b].date || '9999')) || a - b);
+      for (const i of queue) {
+        const p = items[i];
+        let best = -1;
+        let bestRank = Infinity;
+        all.forEach((l, j) => {
+          if (used.has(j) || !l || l.cents !== p.cents || (l.currency && p.currency && l.currency !== p.currency)) return;
+          const lag = l.date && p.date ? daysBetween(p.date, l.date) : null;
+          if (lag !== null && (lag < 0 || lag > maxLag)) return;
+          const rank = lag === null ? Number.MAX_SAFE_INTEGER : lag;
+          if (rank < bestRank) {
+            best = j;
+            bestRank = rank;
+          }
+        });
+        if (best >= 0) {
+          out[i] = best;
+          used.add(best);
+        }
+      }
+      return out;
+    };
+    const paid = pair(payments || [], max);
+    const back = pair(refunds || [], Infinity);
+    return {
+      payments: paid,
+      refunds: back,
+      unused: all.map((l, j) => j).filter((j) => !used.has(j) && all[j] && Number.isInteger(all[j].cents)),
+    };
+  }
+
+  // ---------------------------------------------------------------- documents made before
+
+  // The invoices and credit notes made (printed, saved as PDF or exported) are remembered in the browser, so the
+  // invoices of a month show which payments already have one. A record is the type of the document with its order
+  // numbers, sorted ("invoice:8123,8124"), and keeps the number of the document and the day it was made. Records
+  // older than about 18 months go away when a new one is added.
+  const INVOICED_DAYS = 548;
+  const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+  /** Key of a document in the list of documents made: its type and its order numbers, sorted ('' without orders). */
+  function invoicedKey(type, orderIds) {
+    const ids = [...new Set((orderIds || []).map(String).filter(Boolean))].sort();
+    return ids.length ? `${type === 'credit' ? 'credit' : 'invoice'}:${ids.join(',')}` : '';
+  }
+
+  /** The list without damaged records and without records from more than about 18 months before today. */
+  function pruneInvoiced(records, today) {
+    const out = {};
+    if (!records || typeof records !== 'object') return out;
+    const limit = ISO_DAY.test(today || '') ? addDays(today, -INVOICED_DAYS) : '';
+    for (const [key, r] of Object.entries(records)) {
+      if (!/^(invoice|credit):[^\s:]+$/.test(key) || !r || typeof r !== 'object' || !ISO_DAY.test(r.d || '') || r.d < limit) continue;
+      out[key] = { n: String(r.n || ''), d: r.d };
+    }
+    return out;
+  }
+
+  /** The list with these documents ([{ type: 'invoice'|'credit', orderIds, number }]) added as made today. */
+  function markInvoiced(records, docs, today) {
+    const out = pruneInvoiced(records, today);
+    for (const doc of docs || []) {
+      const key = invoicedKey(doc.type, doc.orderIds);
+      if (key) out[key] = { n: String(doc.number || '').slice(0, 100), d: today };
+    }
+    return out;
+  }
+
+  /** The list ready for invoicedState: the records and the orders on the documents of each type. */
+  function invoicedIndex(records) {
+    const byKey = pruneInvoiced(records, '');
+    const byOrder = new Set();
+    for (const key of Object.keys(byKey)) {
+      const at = key.indexOf(':') + 1;
+      for (const id of key.slice(at).split(',')) byOrder.add(key.slice(0, at) + id);
+    }
+    return { byKey, byOrder };
+  }
+
+  /**
+   * Whether a document of these orders was made (index from invoicedIndex): { number, date } of the document with
+   * the same orders, { partly: true } when only some of them are on documents of that type, or null.
+   */
+  function invoicedState(index, type, orderIds) {
+    const key = invoicedKey(type, orderIds);
+    if (!key || !index) return null;
+    const hit = index.byKey[key];
+    if (hit) return { number: hit.n, date: hit.d };
+    const at = key.indexOf(':') + 1;
+    return key.slice(at).split(',').some((id) => index.byOrder.has(key.slice(0, at) + id)) ? { partly: true } : null;
+  }
+
   // ---------------------------------------------------------------- store
 
   // The store an installation comes from, known by the update URL that the store writes into the manifest. A copy
@@ -627,7 +798,15 @@
     subsetSums,
     findOrdersForAmount,
     parsePayments,
+    groupPayments,
+    matchStatement,
+    daysBetween,
+    invoicedKey,
+    markInvoiced,
+    invoicedIndex,
+    invoicedState,
     ratingStore,
     CHARGE_FIELDS,
+    CHECKOUT_STEP,
   };
 });

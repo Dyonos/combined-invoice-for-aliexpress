@@ -1,7 +1,8 @@
 /*
  * Combined Invoice for AliExpress - the invoice page: one invoice, or several invoices on one page, each starting on
- * a new printed page (one print = one PDF). Controls in the interface language, the invoices in their own language
- * (settings.invoiceLang). The documents come from documents.js; export.js makes the CSV and ISDOC downloads.
+ * a new printed page (one print = one PDF), or printed one after another (each its own PDF). Controls in the interface
+ * language, the invoices in their own language (settings.invoiceLang). The documents come from documents.js;
+ * export.js makes the CSV and ISDOC downloads.
  */
 (async () => {
   'use strict';
@@ -66,8 +67,10 @@
   let docLang = docLangOf(settings);
 
   const parts = D.draftParts(draft);
-  // several invoices on one page: the toolbar options apply to all of them, each keeps its own number and dates
-  const multi = parts.length > 1;
+  const hasRefunds = parts.some((p) => p.orders.some((o) => o.refund && o.refund.cents));
+  // several documents on one page (several invoices, or the invoices of a month with their credit notes): the toolbar
+  // options apply to all of them, each keeps its own number and dates
+  const multi = parts.length > 1 || (hasRefunds && !!draft && draft.docType === 'all');
   const ui = {
     profileId: settings.profileId,
     title: settings.title,
@@ -75,10 +78,14 @@
     // the checkboxes remember their state: they stay as last set for the next invoice
     euWarehouse: settings.euDefault !== false, // "EU Stock" on items
     shipNote: !!settings.shipNoteOn, // "(no tracking)" on Shipping and fees
-    docType: 'invoice', // or 'credit': credit notes for the refunded amounts
+    docType: 'invoice', // or 'credit': credit notes for the refunded amounts; 'all': both (several invoices)
     date: '', // date of issue typed in the toolbar ('' = automatic), one invoice only
     show: Object.assign({ logo: true, images: false, stores: true, status: false, dates: false }, settings.show),
   };
+  // the invoices of a month open with their credit notes ('all'), the credit note of a month in its own tab as 'credit'
+  if (hasRefunds && draft && (draft.docType === 'credit' || draft.docType === 'all')) {
+    ui.docType = draft.docType === 'credit' || parts.every((p) => !p.invoice) ? 'credit' : multi ? 'all' : 'invoice';
+  }
   // changes typed on the invoice are kept with the draft, so they stay after a reload of the tab
   const saved = draft && draft.edited && typeof draft.edited === 'object' ? draft.edited : {};
   const objectOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, v) : {});
@@ -88,6 +95,11 @@
   // the orders as on their receipts, to compare a typed value with the original one
   const receiptOrders = new Map();
   for (const p of parts) for (const o of p.orders) receiptOrders.set(o.orderId, o);
+
+  // "Save each as PDF" (saveEach): the one document on the page while it is printed alone ('' = all of them), and the
+  // progress { keys, i, running, stopped }
+  let only = '';
+  let each = null;
 
   let saveTimer = null;
   function persist() {
@@ -171,7 +183,10 @@
   $('eu').checked = ui.euWarehouse;
   $('ship').checked = ui.shipNote;
   for (const box of document.querySelectorAll('[data-show]')) box.checked = !!ui.show[box.dataset.show];
-  $('docTypeWrap').hidden = !parts.some((p) => p.orders.some((o) => o.refund && o.refund.cents));
+  $('docTypeWrap').hidden = !hasRefunds;
+  // invoices and credit notes together only with several invoices on one page
+  if (!multi) $('docType').querySelector('option[value="all"]').remove();
+  $('docType').value = ui.docType;
   // number, date and bank amount belong to one invoice; with several, each has its own
   for (const id of ['numberWrap', 'dateWrap', 'bankWrap']) $(id).hidden = multi;
   $('bank').value = parts.length ? bankText(parts[0].bankCents) : '';
@@ -246,6 +261,15 @@
   $('docDate').addEventListener('input', (e) => { ui.date = e.target.value; render(); });
   $('print').addEventListener('click', () => window.print());
   $('print2').addEventListener('click', () => window.print());
+  $('each').addEventListener('click', () => saveEach());
+  $('each2').addEventListener('click', () => saveEach());
+  $('eachStop').addEventListener('click', stopEach);
+  $('eachGo').addEventListener('click', () => saveEach());
+  $('eachClose').addEventListener('click', closeEach);
+  // Escape between two print windows stops the rest (the first Escape closes a print window)
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && each && each.running) stopEach(); });
+  // a print of the whole page: its documents count as made (one printed alone is remembered by saveEach)
+  window.addEventListener('afterprint', () => { if (!only) rememberMade(documents()); });
   $('csv').addEventListener('click', downloadCsv);
   $('isdoc').addEventListener('click', downloadIsdoc);
   $('settings').addEventListener('click', () => {
@@ -709,17 +733,25 @@
     const check = $('check');
     const uiMoney = (c, cur) => I.money(c, cur);
     const cur = docs.length ? docs[0].currency : 'EUR';
+    const refunded = (list) => I.t('inv.checkRefund', { amount: uiMoney(list.reduce((sum, d) => sum + d.refundCents, 0), cur) });
     if (ui.docType === 'credit') {
       check.className = 'check';
-      check.textContent = I.t('inv.checkRefund', { amount: uiMoney(docs.reduce((sum, d) => sum + d.refundCents, 0), cur) });
+      check.textContent = refunded(docs);
     } else if (multi) {
-      const bad = docs.filter((d) => d.bankDiffCents !== null && d.bankDiffCents !== 0);
-      const checked = docs.some((d) => d.bankDiffCents !== null);
-      const invoices = I.plural(docs.length, 'plural.invoices');
-      const amount = uiMoney(docs.reduce((sum, d) => sum + d.paidCents, 0), cur);
+      // with invoices and credit notes on one page, the invoices are checked against the bank
+      const invoiceDocs = docs.filter((d) => !d.credit);
+      const creditDocs = docs.filter((d) => d.credit);
+      const bad = invoiceDocs.filter((d) => d.bankDiffCents !== null && d.bankDiffCents !== 0);
+      // the invoices of a month have a bank amount only when their payment was found on the pasted statement
+      const checked = invoiceDocs.filter((d) => d.bankDiffCents !== null).length;
+      const invoices = I.plural(invoiceDocs.length, 'plural.invoices');
+      const amount = uiMoney(invoiceDocs.reduce((sum, d) => sum + d.paidCents, 0), cur);
       check.className = bad.length ? 'check bad' : checked ? 'check ok' : 'check';
-      check.textContent = bad.length ? I.t('inv.multiBad', { bad: bad.length, n: docs.length })
-        : I.t(checked ? 'inv.multiOk' : 'inv.multiNone', { invoices, amount });
+      const text = bad.length ? I.t('inv.multiBad', { bad: bad.length, n: invoiceDocs.length })
+        : !checked ? I.t('inv.multiNone', { invoices, amount })
+          : checked < invoiceDocs.length ? I.t('inv.multiSome', { ok: checked, n: invoiceDocs.length, amount })
+            : I.t('inv.multiOk', { invoices, amount });
+      check.textContent = text + (creditDocs.length ? ' ' + refunded(creditDocs) : '');
     } else {
       const d = docs[0];
       if (d.bankDiffCents === null) {
@@ -740,6 +772,8 @@
 
     const warnings = [];
     for (const d of docs) {
+      // a credit note next to its invoice: the warnings of the payment are there once
+      if (d.credit && ui.docType === 'all' && d.part.invoice) continue;
       const inv = d.inv;
       // with several invoices, an invoice's own warnings name the invoice; order warnings name the order
       const ofInvoice = (text) => (multi ? I.t('inv.warnInvoice', { number: d.number, text }) : text);
@@ -752,8 +786,13 @@
         }));
       }
       for (const w of inv.warnings) warnings.push(ofInvoice(warnText(w)));
+      // a refund with its amount is on the credit note: no warning when the credit note is on the page
+      const creditShown = ui.docType === 'credit' || (ui.docType === 'all' && d.part.credit);
       for (const o of inv.orders) {
-        for (const w of o.warnings.concat(o.notes)) warnings.push(I.t('inv.warnOrder', { id: o.orderId, text: warnText(w) }));
+        for (const w of o.warnings.concat(o.notes)) {
+          if (creditShown && w.code === 'refund' && w.cents) continue;
+          warnings.push(I.t('inv.warnOrder', { id: o.orderId, text: warnText(w) }));
+        }
         // the order list against the receipt, not against lines changed on the invoice page
         const receiptTotal = o.receiptTotalCents !== undefined ? o.receiptTotalCents : o.totalCents;
         const listed = d.part.listTotals[o.orderId];
@@ -772,11 +811,11 @@
     mini.title = check.textContent;
   }
 
+  /** Title of the page, offered by the print window as the name of the PDF: one document by its date (D.fileTitle). */
   function pageTitle(docs) {
     if (!docs.length) return I.t('storeName');
-    const first = docs[0];
-    const last = docs[docs.length - 1];
-    return docs.length === 1 ? `${first.title} ${first.number}` : `${first.title} ${first.number} - ${last.number}`;
+    if (docs.length === 1) return D.fileTitle(docs[0], docLang);
+    return `${docs[0].title} ${docs[0].number} - ${docs[docs.length - 1].number}`;
   }
 
   // ---------------------------------------------------------------- print footer
@@ -805,14 +844,16 @@
       $('pageCss').textContent = '@page { margin: 0; }';
       return;
     }
-    if (!multi) {
+    // one document on the page, also one of several printed alone: "Page 1 of 2" counted by the browser
+    const sheets = [...document.querySelectorAll('#doc > .doc[data-page]')];
+    if (!sheets.length) {
       const content = T('doc.page').split('{pages}')
         .map((chunk) => chunk.split('{page}').map((s) => JSON.stringify(s)).join(' counter(page) '))
         .join(' counter(pages) ');
       $('pageCss').textContent = `@page { @bottom-right { content: ${content}; } }`;
       return;
     }
-    $('pageCss').textContent = [...document.querySelectorAll('#doc > .doc[data-page]')].map((sheet) => {
+    $('pageCss').textContent = sheets.map((sheet) => {
       // the number as it is on the invoice now (it may have been typed after the page was drawn)
       const no = sheet.querySelector('[data-num]');
       const text = fitsOnePage(sheet) ? T('doc.page', { page: 1, pages: 1 }) : (no && no.textContent.trim()) || sheet.dataset.number;
@@ -847,12 +888,17 @@
       if (!ui.date && document.activeElement !== $('docDate')) $('docDate').value = d.issueDate;
     }
     renderChecks(docs);
+    // "Save each as PDF" prints one document of several alone
+    const shown = only ? docs.filter((d) => docKey(d) === only) : [];
+    const several = multi && !shown.length;
     // named pages only for the footers in the page margins: without them Firefox adds an empty page at the end
-    main.innerHTML = docs.map((d, i) => (multi
+    main.innerHTML = (shown.length ? shown : docs).map((d, i) => (several
       ? `<article class="doc" data-page="invoice${i + 1}" data-number="${esc(d.number)}"${MARGIN_BOXES ? ` style="page: invoice${i + 1}"` : ''}>${docHtml(d)}</article>`
       : `<article class="doc">${docHtml(d)}</article>`)).join('');
     updatePageCss();
-    document.title = pageTitle(docs);
+    document.title = pageTitle(shown.length ? shown : docs);
+    // saving each as PDF is for several documents
+    for (const id of ['each', 'each2']) $(id).hidden = !multi || docs.length < 2;
   }
 
   // ---------------------------------------------------------------- export
@@ -873,26 +919,181 @@
     const docs = documents();
     if (!docs.length) return;
     download(E.fileName(pageTitle(docs)) + '.csv', E.toCsv(docs, D.csvLabels(docLang), D.decimalSeparator(I.lang())), 'text/csv;charset=utf-8');
+    rememberMade(docs);
+  }
+
+  /** One ISDOC file per document, named by its date like its PDF (D.fileTitle). */
+  function isdocFiles(docs) {
+    const opts = { system: `${I.tIn('en', 'storeName')} ${version() || ''}`.trim(), locale: D.localeOf(docLang) };
+    const used = new Set();
+    return docs.map((d) => {
+      const base = E.fileName(D.fileTitle(d, docLang));
+      let name = base;
+      for (let i = 2; used.has(name.toLowerCase()); i++) name = base + '-' + i;
+      used.add(name.toLowerCase());
+      return { name: name + '.isdoc', data: E.toIsdoc(d, opts) };
+    });
   }
 
   /** ISDOC of the shown document, or a ZIP with one ISDOC per document. */
   function downloadIsdoc() {
     const docs = documents();
     if (!docs.length) return;
-    const opts = { system: `${I.tIn('en', 'storeName')} ${version() || ''}`.trim(), locale: D.localeOf(docLang) };
-    if (docs.length === 1) {
-      download(E.fileName(pageTitle(docs)) + '.isdoc', E.toIsdoc(docs[0], opts), 'application/xml');
+    if (docs.length === 1) download(E.fileName(pageTitle(docs)) + '.isdoc', isdocFiles(docs)[0].data, 'application/xml');
+    else download(E.fileName(pageTitle(docs)) + '.zip', E.zip(isdocFiles(docs)), 'application/zip');
+    rememberMade(docs);
+  }
+
+  /** The CSV of the shown documents and an ISDOC of each, in one ZIP file named by the period (invoices of a month). */
+  function downloadAll() {
+    const docs = documents();
+    if (!docs.length) return;
+    // the month ("2026-11") or the period ("2026-11-01 - 2026-11-20") the panel loaded
+    const period = draft && /^\d{4}-\d{2}(-\d{2} - \d{4}-\d{2}-\d{2})?$/.test(String(draft.period || '')) ? draft.period : '';
+    const base = E.fileName(period ? `${docs[0].title} ${period}` : pageTitle(docs));
+    const csv = { name: base + '.csv', data: E.toCsv(docs, D.csvLabels(docLang), D.decimalSeparator(I.lang())) };
+    download(base + '.zip', E.zip([csv].concat(isdocFiles(docs))), 'application/zip');
+    rememberMade(docs);
+  }
+
+  // ---------------------------------------------------------------- documents made
+
+  // A printed (or only shown in the print window), saved or exported document is remembered by its orders, so the
+  // invoices of a month show which payments already have one (A.markInvoiced). Kept in the browser only.
+  const INVOICED_KEY = 'alifa.invoiced';
+  let madeQueue = Promise.resolve();
+
+  function rememberMade(docs) {
+    if (!hasExt || !docs.length) return;
+    const list = docs.map((d) => ({ type: d.type, orderIds: d.orders.map((o) => o.orderId), number: d.number }));
+    madeQueue = madeQueue.then(async () => {
+      const r = await chrome.storage.local.get(INVOICED_KEY);
+      await chrome.storage.local.set({ [INVOICED_KEY]: A.markInvoiced(r[INVOICED_KEY], list, todayIso()) });
+    }).catch(() => {});
+  }
+
+  // ---------------------------------------------------------------- save each as PDF
+
+  // Several documents on one page: the print window opens for each of them in turn, with only that document on the
+  // page and its name by date as the title (the name the print window offers for the PDF), so each is saved as a PDF
+  // of its own. The page cannot tell a saved PDF from a closed print window: between two of them the bar at the bottom
+  // can stop the rest (also Escape).
+  const docKey = (d) => d.type + ':' + d.k;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let eachTimer = null;
+
+  /** Waits until this tab is in front and has the focus: after the print window, and the window that saves the PDF. */
+  async function focusBack() {
+    while (!(document.visibilityState === 'visible' && document.hasFocus())) await sleep(250);
+  }
+
+  /** Waits for the pictures of the page (logo, items), at most 5 seconds. */
+  function imagesLoaded() {
+    const waiting = [...document.querySelectorAll('#doc img')].filter((img) => !img.complete);
+    return Promise.race([
+      Promise.all(waiting.map((img) => new Promise((resolve) => {
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      }))),
+      sleep(5000),
+    ]);
+  }
+
+  /** One document alone on the page in the print window; resolves when the print window is closed. */
+  async function printAlone(d) {
+    only = docKey(d);
+    render();
+    await imagesLoaded();
+    await new Promise((resolve) => {
+      window.addEventListener('afterprint', resolve, { once: true });
+      window.print();
+    });
+  }
+
+  /** The bar at the bottom: a text and the button for the state ('stop', 'go', 'close' or none). */
+  function showEach(text, button) {
+    clearTimeout(eachTimer);
+    $('eachText').textContent = text;
+    $('eachStop').hidden = button !== 'stop';
+    $('eachGo').hidden = button !== 'go';
+    $('eachClose').hidden = button !== 'go' && button !== 'close';
+    $('eachBar').hidden = false;
+  }
+
+  function setEachRunning(running) {
+    for (const id of ['print', 'print2', 'each', 'each2']) $(id).disabled = running;
+  }
+
+  /** Prints the documents one after another; after Stop it goes on with the next one. */
+  async function saveEach() {
+    if (each && each.running) return;
+    const docs = documents();
+    if (docs.length < 2) {
+      window.print();
       return;
     }
-    const used = new Set();
-    const files = docs.map((d) => {
-      let name = E.fileName(`${d.title} ${d.number}`);
-      for (let i = 2; used.has(name.toLowerCase()); i++) name = E.fileName(`${d.title} ${d.number}`) + '-' + i;
-      used.add(name.toLowerCase());
-      return { name: name + '.isdoc', data: E.toIsdoc(d, opts) };
-    });
-    download(E.fileName(pageTitle(docs)) + '.zip', E.zip(files), 'application/zip');
+    const keys = docs.map(docKey);
+    if (!each || !each.stopped || each.keys.join() !== keys.join()) each = { keys, i: 0 };
+    each.running = true;
+    each.stopped = false;
+    setEachRunning(true);
+    const total = keys.length;
+    try {
+      while (each.i < total && !each.stopped) {
+        await focusBack();
+        if (each.stopped) break;
+        const d = documents().find((x) => docKey(x) === each.keys[each.i]);
+        showEach(I.t('inv.saveEachNow', { n: each.i + 1, total }), 'stop');
+        if (d) {
+          await printAlone(d);
+          rememberMade([d]);
+        }
+        each.i++;
+        if (each.i >= total || each.stopped) break;
+        // the window that saves the PDF can open a moment after the print window closed
+        await sleep(800);
+        await focusBack();
+        await sleep(900);
+      }
+    } finally {
+      each.running = false;
+      only = '';
+      setEachRunning(false);
+      render();
+    }
+    if (each.i >= total) {
+      each = null;
+      showEach(I.t('inv.saveEachDone', { done: total, total }), 'close');
+      eachTimer = setTimeout(() => { $('eachBar').hidden = true; }, 6000);
+    } else {
+      showEach(I.t('inv.saveEachStopped', { done: each.i, total }), 'go');
+    }
+  }
+
+  function stopEach() {
+    if (!each || !each.running) return;
+    each.stopped = true;
+    showEach(I.t('inv.saveEachStopped', { done: each.i, total: each.keys.length }), '');
+  }
+
+  function closeEach() {
+    clearTimeout(eachTimer);
+    $('eachBar').hidden = true;
+    if (each && !each.running) each = null;
   }
 
   render();
+
+  // "CSV and ISDOC" of the invoices of a month: the download starts once, when the tab opens
+  if (hasExt && draft && draft.exportOnOpen && draftKey !== 'alifa.draft') {
+    draft.exportOnOpen = false;
+    persist();
+    downloadAll();
+  }
+  // "Save each as PDF" of the invoices of a month: the print windows start once, when the tab opens
+  if (hasExt && draft && draft.printEach && draftKey !== 'alifa.draft') {
+    draft.printEach = false;
+    persist();
+    saveEach();
+  }
 })();

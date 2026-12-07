@@ -3,7 +3,7 @@
     "message": "Fatura conjunta para AliExpress"
   },
   "extDescription": {
-    "message": "Fatura do AliExpress: uma ou mais encomendas numa só fatura cujo total corresponde ao pagamento bancário, em PDF, CSV ou ISDOC."
+    "message": "Fatura do AliExpress que corresponde ao pagamento bancário ao cêntimo: uma ou mais encomendas ou um mês inteiro. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Fatura conjunta para AliExpress - abrir As minhas encomendas"

@@ -3,7 +3,7 @@
     "message": "AliExpress用まとめ請求書"
   },
   "extDescription": {
-    "message": "AliExpressの請求書を作成。1件または複数の注文を、合計が銀行明細の金額と一致する1つの請求書にまとめ、PDF・CSV・ISDOC形式で出力できます。"
+    "message": "合計が銀行明細の支払額と端数まで一致するAliExpressの請求書。1件の注文でも複数の注文でも、1か月分でも作成できます。PDF・CSV・ISDOC対応。"
   },
   "actionTitle": {
     "message": "AliExpress用まとめ請求書 - 「私の注文」を開く"

@@ -104,3 +104,55 @@ test('CSV column names exist in every language, decimal separators by language',
   assert.equal(D.decimalSeparator('de'), ',');
   assert.equal(D.decimalSeparator('ja'), '.');
 });
+
+test('invoices and credit notes on one page: the credit note right after its invoice', () => {
+  const byId = Object.fromEntries(F.monthReceipts.map((r) => [r.orderId, r]));
+  const part = (ids, extra) => Object.assign({ receipts: ids.map((id) => byId[id]) }, extra);
+  const month = {
+    invoices: [
+      part(['8000000000100007', '8000000000120007', '8000000000140007'], { bankCents: 6663 }),
+      part(['8000000000300007', '8000000000320007'], { creditDate: '2026-11-18' }),
+      part(['8000000000600007']),
+    ],
+  };
+  const all = build(month, { docType: 'all' });
+  assert.deepEqual(all.map((d) => [d.type, d.number, d.issueDate]), [
+    ['invoice', 'AE-20261103-6663', '2026-11-03'],
+    ['invoice', 'AE-20261112-5166', '2026-11-12'],
+    ['credit', 'AE-CN-20261118-816', '2026-11-18'],
+    ['invoice', 'AE-20261130-999', '2026-11-30'],
+  ]);
+  assert.equal(all[2].invoiceNumber, 'AE-20261112-5166');
+  assert.equal(all[2].title, 'Credit note');
+  assert.deepEqual([all[2].editable, all[1].editable], [false, true]);
+  // without the date from the bank statement the credit note is issued today, as before
+  month.invoices[1].creditDate = undefined;
+  assert.equal(build(month, { docType: 'all' })[2].issueDate, '2026-11-23');
+  // a payment can leave out its invoice or its credit note
+  month.invoices[1].invoice = false;
+  assert.deepEqual(build(month, { docType: 'all' }).map((d) => d.number), ['AE-20261103-6663', 'AE-CN-20261123-816', 'AE-20261130-999']);
+  month.invoices[1].invoice = true;
+  month.invoices[1].credit = false;
+  assert.deepEqual(build(month, { docType: 'all' }).map((d) => d.type), ['invoice', 'invoice', 'invoice']);
+  assert.deepEqual(build(month, { docType: 'credit' }), []);
+});
+
+test('file names sort by date: payment date, amount, number; a credit note is named so', () => {
+  const byId = Object.fromEntries(F.monthReceipts.map((r) => [r.orderId, r]));
+  const month = {
+    invoices: [
+      { receipts: ['8000000000100007', '8000000000120007', '8000000000140007'].map((id) => byId[id]) },
+      { receipts: ['8000000000300007', '8000000000320007'].map((id) => byId[id]), creditDate: '2026-11-18' },
+    ],
+  };
+  const names = (lang, extra) => build(month, Object.assign({ docType: 'all', lang }, extra)).map((d) => D.fileTitle(d, lang));
+  assert.deepEqual(names('en'), [
+    '2026-11-03 AliExpress 66.63 EUR AE-20261103-6663',
+    '2026-11-12 AliExpress 51.66 EUR AE-20261112-5166',
+    '2026-11-18 AliExpress Credit note -8.16 EUR AE-CN-20261118-816',
+  ]);
+  // the name of a credit note in the invoice language; a typed number and a typed date of issue
+  assert.equal(names('sk')[2], '2026-11-18 AliExpress Dobropis -8.16 EUR AE-CN-20261118-816');
+  const [one] = build(F.demoDraft, { date: '2026-08-20', numbers: { 'invoice:0': '2026/015' } });
+  assert.equal(D.fileTitle(one, 'en'), '2026-08-16 AliExpress 37.70 EUR 2026/015');
+});

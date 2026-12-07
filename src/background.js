@@ -1,4 +1,5 @@
-/* Combined Invoice for AliExpress - service worker: opens the invoice page and the order list. */
+/* Combined Invoice for AliExpress - service worker: opens the invoice page and the order list, and sets the page
+   shown after the extension is removed. */
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg && msg.type === 'alifa-open-invoice') {
@@ -18,10 +19,23 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return false;
 });
 
+// After the extension is removed, the browser opens the public feedback board once, so anyone can say what was
+// missing. The address has no parameters: nothing about the user or the invoices goes there.
+const UNINSTALL_URL = 'https://ingrep.featurebase.app';
+
+function setUninstallUrl() {
+  try {
+    const done = chrome.runtime.setUninstallURL(UNINSTALL_URL);
+    if (done && typeof done.catch === 'function') done.catch(() => {});
+  } catch (e) { /* not supported */ }
+}
+
 // After installation open the settings, so the company is filled in first.
 chrome.runtime.onInstalled.addListener((details) => {
+  setUninstallUrl();
   if (details.reason === 'install') chrome.runtime.openOptionsPage();
 });
+chrome.runtime.onStartup.addListener(setUninstallUrl);
 
 // Clicking the extension icon opens My orders on AliExpress.
 chrome.action.onClicked.addListener(() => {

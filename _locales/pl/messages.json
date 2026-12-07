@@ -3,7 +3,7 @@
     "message": "Zbiorcza faktura dla AliExpress"
   },
   "extDescription": {
-    "message": "Faktura AliExpress za jedno lub kilka zamówień: jedna zbiorcza faktura o kwocie zgodnej z płatnością z banku, w PDF, CSV lub ISDOC."
+    "message": "Faktura AliExpress zgodna co do grosza z płatnością z banku, za jedno lub kilka zamówień albo za cały miesiąc. PDF, CSV, ISDOC."
   },
   "actionTitle": {
     "message": "Zbiorcza faktura dla AliExpress - otwórz Moje zamówienia"

@@ -124,6 +124,44 @@ body {
 .mini-check.ok { color: #1a7f37; }
 .mini-check.bad { color: #c4320a; }
 .mini-check:empty { display: none; }
+.mini-bar [hidden] { display: none; }
+
+/* "Save each as PDF": progress between two print windows */
+.each-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 28px);
+  padding: 8px 8px 8px 16px;
+  transform: translateX(-50%);
+  background: #1d1d1f;
+  color: #fff;
+  border-radius: 11px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.each-bar[hidden], .each-bar [hidden] { display: none; }
+.each-bar .btn { flex: none; height: 30px; padding: 0 12px; }
+.each-close {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #c9c9ce;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.each-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.btn:disabled { opacity: 0.5; cursor: default; }
 
 /* the panel on the side, when the window has room for it next to the invoice */
 @media (min-width: 1200px) {
@@ -154,7 +192,9 @@ body {
   .panel-side .tb-langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 12px; border-top: 1px solid #ececf0; }
   .panel-side .tb-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .panel-side .tb-actions .btn { width: 100%; padding: 0 8px; }
-  .panel-side #print { grid-column: 1 / -1; order: -1; height: 40px; font-size: 14px; }
+  .panel-side #print { grid-column: 1 / -1; order: -2; height: 40px; font-size: 14px; }
+  .panel-side #each { grid-column: 1 / -1; order: -1; }
+  .panel-side .each-bar { left: calc(50% + var(--side) / 2); max-width: calc(100vw - var(--side) - 28px); }
   .panel-side #settings { grid-column: 1 / -1; }
   .panel-side .tb-options { flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid #ececf0; }
   .panel-side .tb-options label { align-items: flex-start; }
