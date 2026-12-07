@@ -242,6 +242,8 @@ function shoot(html, file, size, outFile) {
       '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars',
       '--lang=en-GB', // date fields and other browser texts in English, whatever the system language
       `--user-data-dir=${profile}`, `--window-size=${size}`, '--virtual-time-budget=5000',
+      // the whole page painted before the picture is taken: without it the bottom of a page sometimes stayed grey
+      '--run-all-compositor-stages-before-draw',
       `--screenshot=${outFile}`, 'file:///' + tmp.replace(/\\/g, '/'),
     ], { stdio: 'ignore', timeout: 60000 });
   } finally {
