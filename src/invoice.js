@@ -121,6 +121,9 @@
   // progress { keys, i, running, stopped }
   let only = '';
   let each = null;
+  // the bar asks what to do about an empty customer; "Save anyway" answers it for this page
+  let eachAsking = false;
+  let emptyCustomerOk = false;
 
   let saveTimer = null;
   function persist() {
@@ -160,6 +163,17 @@
   }
 
   // ---------------------------------------------------------------- panel above the invoice
+
+  function openSettings() {
+    if (hasExt && chrome.runtime && chrome.runtime.openOptionsPage) chrome.runtime.openOptionsPage();
+    else window.open('options.html', '_blank');
+  }
+
+  /** The company the invoices are for has a name (an installation without a saved company has none). */
+  function customerNamed() {
+    const p = settings.profiles.find((x) => x.id === ui.profileId) || settings.profiles[0];
+    return !!(p && String(p.name || '').trim());
+  }
 
   function fillProfiles() {
     const sel = $('profile');
@@ -293,9 +307,15 @@
   window.addEventListener('afterprint', () => { if (!only) rememberMade(documents()); });
   $('csv').addEventListener('click', downloadCsv);
   $('isdoc').addEventListener('click', downloadIsdoc);
-  $('settings').addEventListener('click', () => {
-    if (hasExt && chrome.runtime && chrome.runtime.openOptionsPage) chrome.runtime.openOptionsPage();
-    else window.open('options.html', '_blank');
+  $('settings').addEventListener('click', openSettings);
+  $('noCustomerFill').addEventListener('click', openSettings);
+  $('eachFill').addEventListener('click', openSettings);
+  $('eachAnyway').addEventListener('click', () => {
+    emptyCustomerOk = true;
+    saveEach();
+  });
+  $('doc').addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('[data-fill-customer]')) openSettings();
   });
 
   // An installation from the Chrome Web Store, Microsoft Edge Add-ons or Firefox Add-ons asks once, from the third
@@ -691,7 +711,7 @@
         </div>
         <div class="party">
           <h2>${esc(T('doc.customer'))}</h2>
-          <div class="name">${esc(p.name)}</div>
+          <div class="name">${String(p.name || '').trim() ? esc(p.name) : `<button type="button" class="fill-customer no-print" data-fill-customer>${esc(I.t('inv.noCustomerDoc'))}</button>`}</div>
           <p>${esc(buyerLines)}</p>
           <p>${esc(buyerIds)}</p>
         </div>
@@ -944,6 +964,10 @@
     const main = $('doc');
     main.lang = docLang;
     updateHint();
+    const named = customerNamed();
+    $('noCustomer').hidden = named;
+    // "Save each as PDF" waited for the company: it can go on now
+    if (named && eachAsking) showEach(I.t('inv.customerFilled'), 'go');
     const docs = documents();
     if (!docs.length) {
       main.innerHTML = `<article class="doc"><p class="empty">${esc(I.t('inv.empty'))}</p></article>`;
@@ -1098,8 +1122,11 @@
     $('eachText').textContent = text;
     $('eachStop').hidden = button !== 'stop';
     $('eachGo').hidden = button !== 'go';
-    $('eachClose').hidden = button !== 'go' && button !== 'close';
+    $('eachFill').hidden = button !== 'customer';
+    $('eachAnyway').hidden = button !== 'customer';
+    $('eachClose').hidden = !['go', 'close', 'customer'].includes(button);
     $('eachBar').hidden = false;
+    eachAsking = button === 'customer';
   }
 
   function setEachRunning(running) {
@@ -1112,6 +1139,11 @@
     const docs = documents();
     if (docs.length < 2) {
       window.print();
+      return;
+    }
+    // without the company the PDFs would have an empty customer: ask before the first print window
+    if (!customerNamed() && !emptyCustomerOk) {
+      showEach(I.t('inv.saveEachNoCustomer'), 'customer');
       return;
     }
     const keys = docs.map(docKey);
@@ -1161,6 +1193,7 @@
   function closeEach() {
     clearTimeout(eachTimer);
     $('eachBar').hidden = true;
+    eachAsking = false;
     if (each && !each.running) each = null;
   }
 

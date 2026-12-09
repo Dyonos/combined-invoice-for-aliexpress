@@ -16,7 +16,9 @@
   const INVOICED_KEY = 'alifa.invoiced';
   const store = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local ? chrome.storage.local : null;
   const objOf = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
-  const kept = store ? await store.get([SERIES_KEY, INVOICED_KEY]) : {};
+  // a company just filled in from the last order on My orders: the page says what to check (once)
+  const PREFILLED_KEY = 'alifa.prefilled';
+  const kept = store ? await store.get([SERIES_KEY, INVOICED_KEY, PREFILLED_KEY]) : {};
   let seriesNext = store ? objOf(objOf(kept[SERIES_KEY]).next) : objOf(globalThis.ALIFA_SERIES);
   let invoicedRecords = objOf(kept[INVOICED_KEY]);
   // the next number typed here is saved with the Save button; until then a number used meanwhile updates the field
@@ -251,6 +253,7 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
       if (changes[INVOICED_KEY]) invoicedRecords = objOf(changes[INVOICED_KEY].newValue);
+      if (changes[PREFILLED_KEY] && changes[PREFILLED_KEY].newValue) showPrefilled(changes[PREFILLED_KEY].newValue);
       if (!changes[SERIES_KEY]) return;
       seriesNext = objOf(objOf(changes[SERIES_KEY].newValue).next);
       updateChoices();
@@ -325,6 +328,28 @@
     flash(I.t('opt.resetDone'));
   });
 
+  /** The company filled in from the last order: shown with what to check, its company ID field ready to type in. */
+  async function showPrefilled(value) {
+    if (!value || !value.id) return;
+    // a note left from long ago (the settings did not open then) is not shown any more
+    if (!(Date.now() - Number(value.at) < 3600000)) {
+      if (store) await store.remove(PREFILLED_KEY);
+      return;
+    }
+    settings = await S.load();
+    render();
+    $('welcome').hidden = true;
+    $('prefilled').hidden = false;
+    const i = settings.profiles.findIndex((p) => p.id === value.id);
+    const field = i < 0 ? null : document.querySelector(`#profiles .card[data-index="${i}"] input[data-field="ico"]`);
+    if (field) {
+      field.scrollIntoView({ block: 'center' });
+      field.focus();
+    }
+    if (store) await store.remove(PREFILLED_KEY);
+  }
+
   applyTexts();
   render();
+  showPrefilled(kept[PREFILLED_KEY]);
 })();

@@ -450,3 +450,35 @@ test('customs duty and a handling fee in "Shipping and fees" get lines of their 
   const odd = A.normalizeReceipt(Object.assign({}, receipt, { totalReceivableTaxAmount: '€ 5,00', orderTotal: '€ 187,40' }));
   assert.deepEqual(odd.charges.map((c) => [c.key, c.cents]), [['totalReceivableTaxAmount', 500]]);
 });
+
+test('profileFromAddress: a company from the delivery address of an order, without the phone number', () => {
+  const address = {
+    contactName: 'Jana Novak',
+    address: 'Hlavna 12',
+    postCode: '811 01',
+    regionAddress: 'Bratislava, Bratislava, Slovakia (Slovak Republic)',
+    countryCode: 'SK',
+    fullPhoneNo: '+421 900 000 000',
+  };
+  assert.deepEqual(A.profileFromAddress(address, 'en'),
+    { name: 'Jana Novak', street: 'Hlavna 12', city: '811 01 Bratislava', country: 'Slovakia' });
+  // the country in the language of the invoice
+  assert.equal(A.profileFromAddress(address, 'sk').country, 'Slovensko');
+  // nothing of the result holds the phone number
+  assert.ok(!JSON.stringify(A.profileFromAddress(address, 'en')).includes('900'));
+  // the whole address in one line next to the street alone: the street stays
+  assert.equal(A.profileFromAddress(Object.assign({}, address, {
+    address: 'Hlavna 12, 811 01 Bratislava, Slovakia', detailAddress: 'Hlavna 12',
+  }), 'en').street, 'Hlavna 12');
+  // two lines of the street go together, a longer one with more detail wins
+  assert.equal(A.profileFromAddress(Object.assign({}, address, { detailAddress2: 'Flat 4' }), 'en').street, 'Hlavna 12, Flat 4');
+  assert.equal(A.profileFromAddress(Object.assign({}, address, { detailAddress: 'Hlavna 12 Flat 4' }), 'en').street, 'Hlavna 12 Flat 4');
+  // a city with its district; the country from the text when there is no code
+  assert.deepEqual(A.profileFromAddress({ contactName: 'Petr Svoboda', address: 'Dlouha 5', postCode: '602 00', regionAddress: 'Brno, Brno-mesto, Czech Republic' }, 'en'),
+    { name: 'Petr Svoboda', street: 'Dlouha 5', city: '602 00 Brno, Brno-mesto', country: 'Czech Republic' });
+  // a phone number or an e-mail address in a field is left out
+  const odd = A.profileFromAddress({ contactName: '+421 900 000 000', address: 'Hlavna 12', detailAddress2: 'jana@mail' }, 'en');
+  assert.deepEqual(odd, { name: '', street: 'Hlavna 12', city: '', country: '' });
+  // no address at all
+  assert.deepEqual(A.profileFromAddress(null, 'en'), { name: '', street: '', city: '', country: '' });
+});

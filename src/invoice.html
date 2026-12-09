@@ -24,6 +24,11 @@
       </div>
     </div>
     <div class="tb-fields">
+      <!-- the company the invoices are for has no name (e.g. no company saved yet) -->
+      <div id="noCustomer" class="no-customer" role="alert" hidden>
+        <span data-i18n="inv.noCustomer"></span>
+        <button id="noCustomerFill" type="button" class="btn primary" data-i18n="inv.noCustomerFill"></button>
+      </div>
       <label class="f-wide"><span data-i18n="inv.invoiceTo"></span>
         <select id="profile"></select>
       </label>
@@ -96,6 +101,8 @@
     <span id="eachText"></span>
     <button id="eachStop" type="button" class="btn" data-i18n="inv.saveEachStop" hidden></button>
     <button id="eachGo" type="button" class="btn primary" data-i18n="inv.saveEachGoOn" hidden></button>
+    <button id="eachFill" type="button" class="btn primary" data-i18n="inv.noCustomerFill" hidden></button>
+    <button id="eachAnyway" type="button" class="btn" data-i18n="inv.saveEachAnyway" hidden></button>
     <button id="eachClose" type="button" class="each-close" data-i18n-title="inv.close" data-i18n-aria="inv.close" hidden>×</button>
   </div>
 

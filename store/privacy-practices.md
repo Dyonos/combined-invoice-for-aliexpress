@@ -22,7 +22,7 @@ No, I am not using remote code. All JavaScript is included in the package.
 
 Check these categories:
 
-- **Personally identifiable information** - company name, address and company/tax/VAT IDs that the user types in as the invoice recipient. Stored only locally.
+- **Personally identifiable information** - company name, address and company/tax/VAT IDs that the user types in as the invoice recipient, or a name and address taken from the delivery address of the last order when the user clicks "Take from last order" (never the phone number). Stored only locally.
 - **Financial and payment information** - order amounts, prices, the paid amount and the masked card number from the AliExpress order receipts. Processed and stored only locally.
 - **Website content** - order data read from the AliExpress "My orders" page and receipts.
 

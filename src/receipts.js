@@ -31,6 +31,18 @@
 
   /** Receipt of one order, read by page-bridge.js through the page's own request library. */
   function fetchReceipt(orderId) {
+    return ask(orderId);
+  }
+
+  /**
+   * Name and address of the delivery of one order (contactName, address, detailAddress, detailAddress2, postCode,
+   * regionAddress, countryCode), only for "Take from last order": page-bridge.js passes nothing else of the address.
+   */
+  function fetchAddress(orderId) {
+    return ask(orderId, 'address');
+  }
+
+  function ask(orderId, want) {
     return new Promise((resolve, reject) => {
       const id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2);
       const timer = setTimeout(() => {
@@ -49,7 +61,7 @@
         }
       }
       window.addEventListener('message', onMessage);
-      window.postMessage({ __aliFaktura: 'req', id, orderId }, location.origin);
+      window.postMessage(Object.assign({ __aliFaktura: 'req', id, orderId }, want ? { want } : {}), location.origin);
     });
   }
 
@@ -83,5 +95,5 @@
     await chrome.runtime.sendMessage({ type: 'alifa-open-invoice', draft: id, active: !background });
   }
 
-  globalThis.AliFaReceipts = { fetchReceipt, openDraft };
+  globalThis.AliFaReceipts = { fetchReceipt, fetchAddress, openDraft };
 })();

@@ -40,7 +40,7 @@ One AliExpress checkout often becomes several orders from different stores, but 
 ## Use
 
 1. Open [My orders](https://www.aliexpress.com/p/order/index.html) on AliExpress. A panel appears in the bottom right corner.
-2. Choose the company the invoice is for (first fill it in under *Edit*).
+2. Choose the company the invoice is for (first fill it in under *Edit*, or take the name and address from your last order with *Take from last order*).
 3. Enter the amount from your bank statement and, optionally, the payment date, then click *Find orders by amount*, or tick the orders yourself.
 4. Click *Create invoice*, check it (names, quantities, prices and amounts can be changed right on the invoice) and use *Print / Save PDF*, or download it as CSV or ISDOC.
 

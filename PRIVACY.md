@@ -1,12 +1,12 @@
 # Privacy policy - Combined Invoice for AliExpress
 
-Last updated: 7 December 2026
+Last updated: 9 December 2026
 
 Combined Invoice for AliExpress ("the extension") is a browser extension that combines AliExpress orders paid with one bank payment into one invoice. This policy explains which data it uses and where the data stays.
 
 ## Data the extension processes
 
-- **Order data from your AliExpress account.** When you search by amount or create an invoice, the extension reads the order receipts of the orders on your AliExpress "My orders" page (order numbers, dates, items, quantities, prices, shipping, discounts, fees, taxes, the paid amount and the masked card number shown by AliExpress). It reads them through the AliExpress website you are signed in to, using your own session. Delivery addresses from the receipts are discarded and never stored.
+- **Order data from your AliExpress account.** When you search by amount or create an invoice, the extension reads the order receipts of the orders on your AliExpress "My orders" page (order numbers, dates, items, quantities, prices, shipping, discounts, fees, taxes, the paid amount and the masked card number shown by AliExpress). It reads them through the AliExpress website you are signed in to, using your own session. Delivery addresses from the receipts are discarded and never stored, except when you click *Take from last order* on My orders: then the name and the delivery address of your last order are read once and saved only as a company in the extension's settings in your browser, where you can change or remove them. The phone number is never taken.
 - **Data you enter.** Your company details (name, address, company ID, tax ID, VAT ID, logo), invoice texts and settings, the bank amount and payment date you type in, and the lines of a bank statement you paste to check the invoices of a month.
 
 ## Where the data is stored

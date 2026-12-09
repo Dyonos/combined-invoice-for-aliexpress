@@ -73,9 +73,23 @@
     return data;
   }
 
+  // The name and the address of the delivery, only when the user asks to fill in the company from the last order
+  // (want: 'address'): just these fields leave this script, never the phone number or anything else of the address.
+  const ADDRESS_FIELDS = ['contactName', 'address', 'detailAddress', 'detailAddress2', 'postCode', 'regionAddress', 'countryCode'];
+
+  function addressOf(data) {
+    const a = data && data.deliveryAddress;
+    const out = {};
+    if (!a || typeof a !== 'object') return out;
+    for (const key of ADDRESS_FIELDS) {
+      if (typeof a[key] === 'string' && a[key].trim()) out[key] = a[key].trim().slice(0, 300);
+    }
+    return out;
+  }
+
   window.addEventListener('message', async (ev) => {
     if (ev.source !== window || !ev.data || ev.data.__aliFaktura !== 'req') return;
-    const { id, orderId } = ev.data;
+    const { id, orderId, want } = ev.data;
     if (!/^\d{6,25}$/.test(String(orderId))) {
       return reply(id, false, JSON.stringify({ code: 'badId', detail: String(orderId) }));
     }
@@ -83,11 +97,12 @@
       const mtop = await waitForMtop(15000);
       const nowTz = tzFor(new Date());
       let data = await fetchReceipt(mtop, orderId, nowTz);
+      if (want === 'address') return reply(id, true, JSON.stringify(addressOf(data)));
       // order from a period with a different offset (summer/winter time): load again with the right zone
       const placed = noonOf(data.orderTime);
       if (placed && tzFor(placed) !== nowTz) data = await fetchReceipt(mtop, orderId, tzFor(placed));
       const copy = Object.assign({}, data);
-      delete copy.deliveryAddress; // the delivery address is not needed and is not stored
+      delete copy.deliveryAddress; // the delivery address is not needed for an invoice and is not stored
       reply(id, true, JSON.stringify(copy));
     } catch (err) {
       reply(id, false, JSON.stringify(describe(err)));

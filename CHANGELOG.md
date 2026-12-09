@@ -2,6 +2,11 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.26.2 - 2026-12-09
+
+- An empty customer is hard to miss: when the company in "Invoice to" has no name, the invoice page says so above the fields, with a button to the company settings, and the customer block shows "Fill in your company" on the screen (it is not printed). "Save each as PDF" asks before the first print window: fill in the company, or save anyway. Once the company is filled in, it offers to continue.
+- "Take from last order": while no company is filled in, the panel on My orders can fill one in with the name and the delivery address of your last order. The address is read only on this click and the phone number never; the company is saved only in the settings in your browser. The settings then open with it, to check the address (it can be a pickup point or a parcel locker) and to add the company ID, tax ID and VAT ID.
+
 ## 1.26.1 - 2026-12-07
 
 - The settings backup also keeps the next numbers of your own number series and the list of documents made. Imported in another browser or after reinstalling the extension, the numbers go on where they were: a number never goes back, and a document the browser already knows keeps its record.

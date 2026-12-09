@@ -781,6 +781,59 @@
     return key.slice(at).split(',').some((id) => index.byOrder.has(key.slice(0, at) + id)) ? { partly: true } : null;
   }
 
+  // ---------------------------------------------------------------- company from a delivery address
+
+  const plainText = (s) => String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
+  // a phone number or an e-mail address is never taken, even if it got into the address
+  const personalData = (s) => s.includes('@') || (/^[+\d\s()./-]+$/.test(s) && (s.match(/\d/g) || []).length >= 6);
+
+  function regionName(lang, code) {
+    try {
+      return new Intl.DisplayNames([lang || 'en'], { type: 'region' }).of(code) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /**
+   * A company for the settings from the delivery address of an order, i.e. the fields page-bridge.js passes on
+   * (contactName, address, detailAddress, detailAddress2, postCode, regionAddress "City, District, Country (other
+   * name)", countryCode) -> { name, street, city: "postcode city", country named in the language lang }.
+   * The user checks the result: a delivery can go to a person or to a pickup point.
+   */
+  function profileFromAddress(a, lang) {
+    const src = a && typeof a === 'object' ? a : {};
+    const ok = (s) => !!s && !personalData(s);
+    const low = (s) => s.toLowerCase();
+    const name = plainText(src.contactName);
+    const zip = plainText(src.postCode);
+    const code = /^[A-Za-z]{2}$/.test(plainText(src.countryCode)) ? plainText(src.countryCode).toUpperCase() : '';
+    const region = plainText(src.regionAddress).split(',').map(plainText).filter(ok);
+    // the last part of the region is the country, the parts before it the city (and its district or region)
+    const countryText = region.length > 1 ? region.pop().replace(/\s*\(.*\)$/, '') : '';
+    const places = [];
+    for (const r of region) if (!places.some((p) => low(p) === low(r))) places.push(r);
+    // the street lines without repeats; of two lines where one contains the other, one goes: the longer one if it is
+    // the whole address (with the postcode or the city), otherwise the shorter one
+    let lines = [];
+    for (const l of [src.address, src.detailAddress, src.detailAddress2].map(plainText).filter(ok)) {
+      if (!lines.some((x) => low(x) === low(l))) lines.push(l);
+    }
+    const whole = (l) => (!!zip && l.includes(zip)) || places.some((p) => low(l).includes(low(p)));
+    lines = lines.filter((l) => !lines.some((x) => {
+      if (x === l) return false;
+      if (low(l).includes(low(x))) return whole(l);
+      if (low(x).includes(low(l))) return !whole(x);
+      return false;
+    }));
+    return {
+      name: ok(name) ? name : '',
+      street: lines.join(', '),
+      city: [zip, places.join(', ')].filter(Boolean).join(' '),
+      country: (code && regionName(lang, code)) || countryText,
+    };
+  }
+
   // ---------------------------------------------------------------- store
 
   // The store an installation comes from, known by the update URL that the store writes into the manifest. A copy
@@ -828,6 +881,7 @@
     mergeInvoiced,
     invoicedIndex,
     invoicedState,
+    profileFromAddress,
     ratingStore,
     CHARGE_FIELDS,
     CHECKOUT_STEP,

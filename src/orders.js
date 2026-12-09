@@ -13,6 +13,8 @@
   const S = globalThis.AliFaSettings;
   const R = globalThis.AliFaReceipts;
   const SEL_KEY = 'alifa.selection';
+  // a company just filled in from the last order: the settings page says what to check (see fillFromOrder)
+  const PREFILLED_KEY = 'alifa.prefilled';
   // order status in the language of AliExpress, not of the extension
   const SKIP_STATUS = /cancel|closed|to pay|awaiting payment|unpaid|zrušen|nezaplaten/i;
   // the invoices of a month look closer: an unpaid order is left out, a closed or cancelled one counts when its
@@ -232,6 +234,49 @@
     panel.querySelector('.alifa-edit-profiles').classList.toggle('alifa-primary', !named);
   }
 
+  /**
+   * "Take from last order": a company in the settings with the name and the address of the delivery of the newest
+   * order on the page (the list starts with the newest). The address is read only on this click and the phone number
+   * never. The settings open with the company and say to check the address (it can be a pickup point) and to add
+   * the company ID, tax ID and VAT ID.
+   */
+  async function fillFromOrder() {
+    if (!settings) return;
+    const paid = domOrders();
+    const list = (paid.length ? paid : pageOrders()).slice(0, 3);
+    if (!list.length) return setStatus(esc(I.t('st.fromOrderNone')), 'bad');
+    const btn = panel.querySelector('.alifa-from-order');
+    btn.disabled = true;
+    setStatus(esc(I.t('st.fromOrderLoading')), '');
+    try {
+      let profile = null;
+      for (const o of list) {
+        const p = A.profileFromAddress(await R.fetchAddress(o.id), settings.invoiceLang || 'en');
+        if (p.name || p.street) {
+          profile = p;
+          break;
+        }
+      }
+      if (!profile) return setStatus(esc(I.t('st.fromOrderEmpty')), 'bad');
+      // the settings as they are now; the empty company of a new installation is replaced, any other one stays
+      settings = await S.load();
+      const empty = (p) => !p.logo && ['name', 'street', 'city', 'country', 'ico', 'dic', 'icdph'].every((k) => !String(p[k] || '').trim());
+      const added = Object.assign({ id: 'p' + Date.now().toString(36) }, profile, { ico: '', dic: '', icdph: '' });
+      settings.profiles = settings.profiles.filter((p) => !empty(p)).concat(added);
+      settings.profileId = added.id;
+      await S.save(settings);
+      // the settings page shows what to check for this company
+      await chrome.storage.local.set({ [PREFILLED_KEY]: { id: added.id, at: Date.now() } });
+      fillProfiles();
+      setStatus(esc(I.t('st.fromOrderDone', { name: added.name || added.street })), 'warn');
+      await chrome.runtime.sendMessage({ type: 'alifa-open-options' });
+    } catch (err) {
+      setStatus(contextError(err) + reportFor(err), 'bad');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   function buildPanel() {
     const collapsed = panel && panel.classList.contains('alifa-collapsed');
     const batchOpen = !!(panel && panel.querySelector('.alifa-batch[open]'));
@@ -259,7 +304,8 @@
             <select class="alifa-profile" aria-label="${esc(I.t('panel.invoiceToAria'))}"></select>
             <button type="button" class="alifa-btn alifa-edit-profiles" title="${esc(I.t('panel.editTitle'))}">${esc(I.t('panel.edit'))}</button>
           </span>
-          <span class="alifa-setup" hidden>${esc(I.t('panel.setupHint'))}</span>
+          <span class="alifa-setup" hidden><span>${esc(I.t('panel.setupHint'))}</span>
+            <button type="button" class="alifa-btn alifa-from-order" title="${esc(I.t('panel.fromOrderTitle'))}">${esc(I.t('panel.fromOrder'))}</button></span>
         </div>
         <label class="alifa-bank-row">
           <span>${esc(I.t('panel.bankAmount'))}</span>
@@ -376,6 +422,7 @@
         setStatus(contextError(err) + reportFor(err), 'bad');
       }
     });
+    panel.querySelector('.alifa-from-order').addEventListener('click', fillFromOrder);
     panel.querySelector('.alifa-find').addEventListener('click', findByAmount);
     panel.querySelector('.alifa-add').addEventListener('click', addById);
     panel.querySelector('.alifa-add-id').addEventListener('keydown', (e) => { if (e.key === 'Enter') addById(); });

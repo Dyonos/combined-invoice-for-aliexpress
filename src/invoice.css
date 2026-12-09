@@ -37,6 +37,10 @@ body {
 }
 .tb-head { grid-area: head; display: flex; align-items: center; gap: 10px; align-self: start; justify-content: flex-end; }
 .tb-fields { grid-area: fields; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; }
+/* no company to put on the invoice: above the fields, over the whole width of the panel */
+.no-customer { flex: 1 0 100%; grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px; border: 1px solid #f3c2b8; border-radius: 8px; background: #fff8f5; color: #c4320a; font-size: 13px; font-weight: 600; }
+.no-customer[hidden] { display: none; }
+.no-customer span { flex: 1 1 200px; }
 .tb-langs { grid-area: langs; display: flex; gap: 10px; align-items: flex-end; }
 .tb-options { grid-area: options; }
 .tb-actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; align-items: center; }
@@ -227,6 +231,9 @@ body {
 .meta td:last-child { text-align: right; font-weight: 600; }
 
 .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin: 8mm 0 6mm; }
+/* the customer is empty: a placeholder on the screen that opens the settings (not printed) */
+.fill-customer { padding: 4px 10px; border: 1px dashed #e8a493; border-radius: 6px; background: #fff8f5; color: #c4320a; font: inherit; font-weight: 600; cursor: pointer; }
+.fill-customer:hover { border-style: solid; }
 .party h2 { margin: 0 0 4px; font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
 .party .name { font-weight: 700; font-size: 11pt; }
 .party p { margin: 0; white-space: pre-line; }
