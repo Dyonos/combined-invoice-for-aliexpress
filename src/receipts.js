@@ -74,10 +74,12 @@
     const all = await chrome.storage.local.get(null);
     const keys = Object.keys(all).filter((k) => k.startsWith('alifa.draft.'))
       .sort((a, b) => String(all[b].createdAt).localeCompare(String(all[a].createdAt)));
-    // the new draft is stored twice: under its own key and as the last draft
-    let size = 2 * JSON.stringify(draft).length;
+    // the new draft is stored under its own key and as the last draft; a large one (the invoices of a year) only once
+    const own = JSON.stringify(draft).length;
+    const twice = own <= MAX_DRAFT_CHARS / 4;
+    let size = (twice ? 2 : 1) * own;
     let full = false;
-    const old = [];
+    const old = twice ? [] : ['alifa.draft'];
     keys.forEach((k, i) => {
       size += JSON.stringify(all[k]).length;
       // newest first: once a draft is over the count or the size, it and all older ones go
@@ -85,7 +87,7 @@
       if (full) old.push(k);
     });
     if (old.length) await chrome.storage.local.remove(old);
-    await chrome.storage.local.set({ ['alifa.draft.' + id]: draft, 'alifa.draft': draft });
+    await chrome.storage.local.set(Object.assign({ ['alifa.draft.' + id]: draft }, twice ? { 'alifa.draft': draft } : {}));
   }
 
   /** Stores the draft and opens the invoice page for it in a new tab (in the background if asked). */

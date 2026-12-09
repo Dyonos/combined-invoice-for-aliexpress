@@ -1048,8 +1048,8 @@
   function downloadAll() {
     const docs = documents();
     if (!docs.length) return;
-    // the month ("2026-11") or the period ("2026-11-01 - 2026-11-20") the panel loaded
-    const period = draft && /^\d{4}-\d{2}(-\d{2} - \d{4}-\d{2}-\d{2})?$/.test(String(draft.period || '')) ? draft.period : '';
+    // the month ("2026-11"), quarter ("2026-Q4"), year ("2026") or period ("2026-11-01 - 2026-11-20") the panel loaded
+    const period = draft && /^\d{4}(-\d{2}|-Q[1-4]|-\d{2}-\d{2} - \d{4}-\d{2}-\d{2})?$/.test(String(draft.period || '')) ? draft.period : '';
     const base = E.fileName(period ? `${docs[0].title} ${period}` : pageTitle(docs));
     const csv = { name: base + '.csv', data: E.toCsv(docs, D.csvLabels(docLang), D.decimalSeparator(I.lang())) };
     download(base + '.zip', E.zip([csv].concat(isdocFiles(docs))), 'application/zip');

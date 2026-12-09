@@ -301,6 +301,11 @@
 #alifa-panel .alifa-month-status.alifa-ok { background: #e9f7ee; color: #222; font-weight: 400; }
 #alifa-panel .alifa-month-status.alifa-bad { background: #fdeeea; }
 #alifa-panel .alifa-month-status.alifa-warn { background: #fff6dd; color: #6b4a00; }
+/* while orders or receipts load: how far it got, and Stop */
+#alifa-panel .alifa-month-run { display: flex; align-items: center; gap: 8px; }
+#alifa-panel .alifa-month-run[hidden] { display: none; }
+#alifa-panel .alifa-month-bar { flex: 1; min-width: 0; height: 8px; }
+#alifa-panel .alifa-month-stop { height: auto; min-height: 28px; padding: 3px 12px; font-size: 12px; }
 #alifa-panel .alifa-month-list { max-height: 340px; margin: 0; padding: 0; overflow: auto; list-style: none; }
 #alifa-panel .alifa-month-list:empty { display: none; }
 #alifa-panel .alifa-m-row {

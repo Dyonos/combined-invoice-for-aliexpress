@@ -344,6 +344,7 @@
               <span class="alifa-muted">${esc(I.t('month.bankHint'))}</span>
             </details>
             <div class="alifa-month-status" role="status"></div>
+            <div class="alifa-month-run"${monthRun ? '' : ' hidden'}><progress class="alifa-month-bar" max="1" aria-label="${esc(I.t('month.progress'))}"></progress><button type="button" class="alifa-btn alifa-month-stop">${esc(I.t('inv.saveEachStop'))}</button></div>
             <ul class="alifa-month-list"></ul>
             <div class="alifa-month-foot" hidden>
               <div class="alifa-month-total"><span class="alifa-month-docs"></span><span class="alifa-month-sum"></span></div>
@@ -674,7 +675,8 @@
    * Fills in orders from the given days that AliExpress skipped in the list: tries the receipts of the neighbouring
    * order numbers (one checkout step before and after) of the orders of each day. The orders found are added to the
    * orders added by number, marked as missing from the list, and returned; their receipts are kept.
-   * opts: { orders: to start from (the loaded ones by default), known: IDs not to try, max: receipts to try at most }
+   * opts: { orders: to start from (the loaded ones by default), known: IDs not to try, max: receipts to try at most,
+   * stop(): true to end early (opts.stoppedAt is then the day it got to), onDay(day, index): a new day begins }
    */
   async function probeSiblings(days, progress, opts) {
     const o = opts || {};
@@ -684,13 +686,18 @@
     const tried = new Set();
     const found = [];
     let probes = 0;
-    for (const day of days) {
+    scan: for (const [index, day] of days.entries()) {
+      if (o.onDay) o.onDay(day, index);
       const queue = start.filter((x) => x.date === day && /^\d+$/.test(x.id)).map((x) => x.id);
       while (queue.length && probes < max) {
         const base = BigInt(queue.shift());
         for (const cand of [base - A.CHECKOUT_STEP, base + A.CHECKOUT_STEP]) {
           const id = cand.toString();
           if (known.has(id) || tried.has(id) || probes >= max) continue;
+          if (o.stop && o.stop()) {
+            o.stoppedAt = day;
+            break scan;
+          }
           tried.add(id);
           probes++;
           progress(I.t('st.probing', { date: I.date(day), n: probes }));
@@ -1101,16 +1108,25 @@
   const MONTH_RECEIPTS_KEY = 'alifa.month.receipts';
   const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   const ISO_MONTH = /^\d{4}-\d{2}$/;
+  const ISO_QUARTER = /^(\d{4})-Q([1-4])$/;
+  const ISO_YEAR = /^\d{4}$/;
+  // "View orders" clicks at most: a quarter or a year a few years back is many pages away, and loading can be stopped
+  const MAX_LOADS_PERIOD = 400;
+  // receipts kept for the tab at most (characters): the receipts of a long period are loaded again after a reload
+  const RECEIPTS_KEPT = 1500000;
   // progress, errors and results of the section; without one the section shows its summary
   let monthNote = { html: '', kind: '' };
+  // the loading in progress, which the Stop button ends: { stop }
+  let monthRun = null;
   // the invoices and credit notes made before, by their orders (written by the invoice page, see A.markInvoiced)
   const INVOICED_KEY = 'alifa.invoiced';
   let invoiced = A.invoicedIndex({});
 
+  const uiLocale = () => (I.LANGS.find((l) => l.code === I.lang()) || I.LANGS[0]).locale;
+
   /** "first letter" -> "First letter" in the interface language (option texts made from parts of sentences). */
   function capital(s) {
-    const locale = (I.LANGS.find((l) => l.code === I.lang()) || I.LANGS[0]).locale;
-    return s ? s.charAt(0).toLocaleUpperCase(locale) + s.slice(1) : s;
+    return s ? s.charAt(0).toLocaleUpperCase(uiLocale()) + s.slice(1) : s;
   }
 
   const monthLabel = (ym) => I.dateIn(I.lang(), ym + '-01', { month: 'long', year: 'numeric' });
@@ -1122,20 +1138,39 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  /** The months to choose from (this one and two years back) and a custom period. */
+  /** A period to choose: a month ("2026-11"), a quarter ("2026-Q4"), a year ("2026") or 'custom'. */
+  const isPick = (v) => v === 'custom' || ISO_MONTH.test(v || '') || ISO_QUARTER.test(v || '') || ISO_YEAR.test(v || '');
+
+  /** The months (this one and two years back), the quarters and the years to choose from, and a custom period. */
   function monthOptions() {
     const now = new Date();
     const pick = state.month.pick || lastMonth();
-    let html = '';
+    const option = (value, label) => `<option value="${value}"${value === pick ? ' selected' : ''}>${esc(capital(label))}</option>`;
+    const group = (key, html) => `<optgroup label="${esc(I.t(key))}">${html}</optgroup>`;
+    let months = '';
     for (let k = 0; k <= 24; k++) {
       const d = new Date(now.getFullYear(), now.getMonth() - k, 1);
       const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      html += `<option value="${ym}"${ym === pick ? ' selected' : ''}>${esc(capital(monthLabel(ym)))}</option>`;
+      months += option(ym, monthLabel(ym));
     }
-    return html + `<option value="custom"${pick === 'custom' ? ' selected' : ''}>${esc(I.t('month.custom'))}</option>`;
+    let quarters = '';
+    for (let k = 0; k <= 8; k++) {
+      const q = now.getFullYear() * 4 + Math.floor(now.getMonth() / 3) - k;
+      const value = `${Math.floor(q / 4)}-Q${(q % 4) + 1}`;
+      quarters += option(value, periodLabel({ period: value }));
+    }
+    let years = '';
+    for (let k = 0; k <= 2; k++) years += option(String(now.getFullYear() - k), periodLabel({ period: String(now.getFullYear() - k) }));
+    return group('month.months', months) + group('month.quarters', quarters) + group('month.years', years) +
+      option('custom', I.t('month.custom'));
   }
 
-  /** The chosen period { from, to, period ("2026-11" or "2026-11-01 - 2026-11-20"), custom }, or null without dates. */
+  const lastDay = (y, mo) => `${y}-${String(mo).padStart(2, '0')}-${String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, '0')}`;
+
+  /**
+   * The chosen period { from, to, period, custom }, or null without dates. period: "2026-11", "2026-Q4", "2026" or
+   * "2026-11-01 - 2026-11-20" (custom).
+   */
   function monthPeriod() {
     const m = state.month;
     if (m.pick === 'custom') {
@@ -1145,15 +1180,75 @@
       if (to < from) [from, to] = [to, from];
       return { from, to, period: `${from} - ${to}`, custom: true };
     }
+    const q = ISO_QUARTER.exec(m.pick || '');
+    if (q) {
+      const last = Number(q[2]) * 3;
+      return { from: `${q[1]}-${String(last - 2).padStart(2, '0')}-01`, to: lastDay(Number(q[1]), last), period: m.pick, custom: false };
+    }
+    if (ISO_YEAR.test(m.pick || '')) return { from: m.pick + '-01-01', to: m.pick + '-12-31', period: m.pick, custom: false };
     const ym = ISO_MONTH.test(m.pick || '') ? m.pick : lastMonth();
     const [y, mo] = ym.split('-').map(Number);
-    const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
-    return { from: ym + '-01', to: `${ym}-${String(days).padStart(2, '0')}`, period: ym, custom: false };
+    return { from: ym + '-01', to: lastDay(y, mo), period: ym, custom: false };
   }
 
-  /** The period in the interface language: "November 2026" or "1/11/2026 - 20/11/2026". */
+  /** The period in the interface language: "November 2026", "Q4 2026", "2026" or "1/11/2026 - 20/11/2026". */
   function periodLabel(p) {
-    return p.custom ? `${I.date(p.from)} - ${I.date(p.to)}` : monthLabel(p.period);
+    if (p.custom) return `${I.date(p.from)} - ${I.date(p.to)}`;
+    const q = ISO_QUARTER.exec(p.period);
+    if (q) return I.t('month.quarter', { q: q[2], year: q[1] });
+    if (ISO_YEAR.test(p.period)) return I.t('month.year', { year: p.period });
+    return monthLabel(p.period);
+  }
+
+  /** How many months a period spans (a quarter 3, a year 12). */
+  function monthsOf(p) {
+    const [y1, m1] = p.from.split('-').map(Number);
+    const [y2, m2] = p.to.split('-').map(Number);
+    return Math.max(1, (y2 - y1) * 12 + m2 - m1 + 1);
+  }
+
+  /** "6 minutes" in the interface language. */
+  const minutesText = (n) => new Intl.NumberFormat(uiLocale(), { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(n);
+
+  /**
+   * The progress of loading many receipts one by one: "Loading receipt 37 of 512, about 6 minutes left…" once five of
+   * them have taken their time and at least a minute is left. begin() before a receipt is requested, end() after it.
+   */
+  function receiptTimer() {
+    let started = 0;
+    let done = 0;
+    return {
+      begin() { if (!started) started = Date.now(); },
+      end() { done++; },
+      text(i, n, left) {
+        const ms = done >= 5 ? ((Date.now() - started) / done) * left : 0;
+        return ms >= 60000 ? I.t('month.loadingReceipts', { i, n, time: minutesText(Math.round(ms / 60000)) })
+          : I.t('st.loadingReceipt', { i, n });
+      },
+    };
+  }
+
+  /** The bar under the progress: a share from 0 to 1, or null while it is not known. */
+  function monthBar(share) {
+    const bar = panel && panel.querySelector('.alifa-month-bar');
+    if (!bar) return;
+    if (share === null || !Number.isFinite(share)) bar.removeAttribute('value');
+    else bar.value = Math.max(0, Math.min(1, share));
+  }
+
+  /** Starts a loading that the Stop button can end. */
+  function startRun() {
+    monthRun = { stop: false };
+    state.busy = true;
+    renderPanel();
+    monthBar(null);
+    return monthRun;
+  }
+
+  function endRun() {
+    monthRun = null;
+    state.busy = false;
+    renderPanel();
   }
 
   function saveMonth(withReceipts) {
@@ -1167,7 +1262,10 @@
     if (!withReceipts) return;
     try {
       const ids = Object.keys(m.orders).filter((id) => receiptCache.has(id));
-      sessionStorage.setItem(MONTH_RECEIPTS_KEY, JSON.stringify(Object.fromEntries(ids.map((id) => [id, receiptCache.get(id)]))));
+      const json = JSON.stringify(Object.fromEntries(ids.map((id) => [id, receiptCache.get(id)])));
+      // the tab's storage is shared with AliExpress's own pages, so a long period does not fill it up
+      if (json.length > RECEIPTS_KEPT) throw new Error('too large');
+      sessionStorage.setItem(MONTH_RECEIPTS_KEY, json);
     } catch (e) {
       // too large for the tab: the receipts are loaded again when the invoices are made
       try { sessionStorage.removeItem(MONTH_RECEIPTS_KEY); } catch (x) { /* ignore */ }
@@ -1179,7 +1277,7 @@
     try {
       const saved = JSON.parse(sessionStorage.getItem(MONTH_KEY) || 'null');
       if (saved && typeof saved === 'object') {
-        if (saved.pick === 'custom' || ISO_MONTH.test(saved.pick || '')) m.pick = saved.pick;
+        if (isPick(saved.pick)) m.pick = saved.pick;
         if (ISO_DAY.test(saved.from || '')) m.from = saved.from;
         if (ISO_DAY.test(saved.to || '')) m.to = saved.to;
         if (MODES.includes(saved.mode)) m.mode = saved.mode;
@@ -1188,6 +1286,7 @@
         const l = saved.loaded;
         if (l && ISO_DAY.test(l.from || '') && ISO_DAY.test(l.to || '') && saved.orders && typeof saved.orders === 'object' && Array.isArray(saved.rows)) {
           m.loaded = { from: l.from, to: l.to, period: String(l.period || ''), custom: !!l.custom, mode: MODES.includes(l.mode) ? l.mode : 'payment' };
+          if (ISO_DAY.test(l.probeStopped || '')) m.loaded.probeStopped = l.probeStopped;
           m.orders = saved.orders;
           m.rows = saved.rows.filter((r) => r && Array.isArray(r.ids) && r.ids.length && r.ids.every((id) => m.orders[id]))
             .map((r) => ({ ids: r.ids.map(String), on: r.on !== false, credit: r.credit !== false }));
@@ -1260,6 +1359,8 @@
   /**
    * Loads the orders of the chosen period: the order list back to its first day, the receipt of every paid order,
    * and the orders of its checkouts that AliExpress skipped in the list. Then one row per payment.
+   * Stop ends the loading of the list and of the receipts without rows; what is loaded stays in the tab, so loading
+   * again goes on from there. Stopped while it fills in skipped orders, it shows the payments and the day it got to.
    */
   async function loadMonth() {
     if (state.busy) return;
@@ -1275,18 +1376,23 @@
     m.orders = {};
     m.rows = null;
     saveMonth();
-    state.busy = true;
-    renderPanel();
+    const run = startRun();
+    const stopped = () => monthSay(esc(I.t('month.stopped')), 'warn');
     try {
       // 1. the order list (newest first) back to the first day of the period
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       for (let loads = 0; ; loads++) {
+        if (run.stop) return stopped();
         const oldest = oldestDate(pageOrders());
         if (oldest && oldest < p.from) break;
-        if (loads >= MAX_LOADS_DATE) {
+        if (loads >= MAX_LOADS_PERIOD) {
           monthSay(esc(I.t('st.loadLimitDate', { oldest: I.date(oldest), date: I.date(p.from) })), 'bad');
           return;
         }
         monthSay(esc(I.t('month.loadingList', { period: periodLabel(p), oldest: oldest ? I.date(oldest) : '?' })));
+        // the share of the way back from today to the first day of the period
+        monthBar(oldest ? A.daysBetween(oldest, today) / Math.max(1, A.daysBetween(p.from, today)) : null);
         const res = await loadMore();
         if (res === 'end') break;
         if (res === 'stuck') {
@@ -1299,11 +1405,16 @@
       for (const o of state.extra.values()) if (inPeriod(o.date) && !candidates.some((x) => x.id === o.id)) candidates.push(o);
       const entries = new Map();
       const failed = [];
+      const timer = receiptTimer();
+      let left = candidates.filter((o) => !receiptCache.has(o.id)).length;
       for (let i = 0; i < candidates.length; i++) {
+        if (run.stop) return stopped();
         const o = candidates[i];
-        monthSay(esc(I.t('st.loadingReceipt', { i: i + 1, n: candidates.length })));
         let raw = receiptCache.get(o.id) || null;
         if (!raw) {
+          monthSay(esc(timer.text(i + 1, candidates.length, left)));
+          monthBar(i / candidates.length);
+          timer.begin();
           try {
             raw = await R.fetchReceipt(o.id);
             receiptCache.set(o.id, raw);
@@ -1316,18 +1427,23 @@
             // a closed or cancelled order that was never paid has no receipt; other failures are named at the end
             if (!CLOSED.test(o.status)) failed.push({ order: o, error: e.message, code: e.code || null });
           }
+          left--;
           if (i < candidates.length - 1) await sleep(300);
+          timer.end();
         }
         const entry = raw ? monthEntry(o, raw) : null;
         if (entry) entries.set(entry.id, entry);
       }
-      // 3. orders of the same checkouts that AliExpress skipped in the list
+      // 3. orders of the same checkouts that AliExpress skipped in the list (as many tries per month as for a month)
       const days = [...new Set([...entries.values()].map((e) => e.date))].filter(inPeriod).sort();
-      const found = await probeSiblings(days, (text) => monthSay(esc(text)), {
+      const probe = {
         orders: [...entries.values()],
         known: pageOrders().map((o) => o.id).concat([...entries.keys()]),
-        max: MAX_PROBES_MONTH,
-      });
+        max: MAX_PROBES_MONTH * monthsOf(p),
+        stop: () => run.stop,
+        onDay: (day, k) => monthBar(k / days.length),
+      };
+      const found = await probeSiblings(days, (text) => monthSay(esc(text)), probe);
       for (const f of found) {
         const entry = receiptCache.has(f.id) ? monthEntry(f, receiptCache.get(f.id)) : null;
         if (entry) entries.set(entry.id, entry);
@@ -1335,6 +1451,7 @@
       // 4. one row per payment (or per day, per order)
       m.orders = Object.fromEntries(entries);
       m.loaded = { from: p.from, to: p.to, period: p.period, custom: p.custom, mode: m.mode };
+      if (probe.stoppedAt) m.loaded.probeStopped = probe.stoppedAt;
       m.rows = groupRows(m.mode);
       saveMonth(true);
       // receipts that could not be loaded are named above the payments, which are without those orders
@@ -1343,8 +1460,7 @@
     } catch (e) {
       monthSay(contextError(e) + reportFor(e), 'bad');
     } finally {
-      state.busy = false;
-      renderPanel();
+      endRun();
     }
   }
 
@@ -1453,7 +1569,8 @@
   function monthSummary(match) {
     const m = state.month;
     const groups = I.plural(m.rows.length, m.loaded.mode === 'payment' ? 'plural.payments' : 'plural.invoices');
-    let text = I.t('month.loaded', { period: periodLabel(m.loaded), orders: orders(Object.keys(m.orders).length), payments: groups });
+    let text = capital(I.t('month.loaded', { period: periodLabel(m.loaded), orders: orders(Object.keys(m.orders).length), payments: groups }));
+    if (m.loaded.probeStopped) text += ' ' + I.t('month.probeStopped', { date: I.date(m.loaded.probeStopped) });
     if (match.lines.length) {
       text += ' ' + I.t('month.statementCount', { ok: match.pay.filter(Boolean).length, n: m.rows.length });
       if (match.unused.length) {
@@ -1471,8 +1588,10 @@
     const list = panel.querySelector('.alifa-month-list');
     const foot = panel.querySelector('.alifa-month-foot');
     panel.querySelector('.alifa-month-load').disabled = state.busy;
+    panel.querySelector('.alifa-month-run').hidden = !monthRun;
+    panel.querySelector('.alifa-month-stop').disabled = !monthRun || monthRun.stop;
     const p = m.loaded || monthPeriod() || { custom: true };
-    panel.querySelector('.alifa-month-export').textContent = I.t(p.custom ? 'month.exportPeriod' : 'month.exportMonth');
+    panel.querySelector('.alifa-month-export').textContent = I.t(p.custom || !ISO_MONTH.test(p.period) ? 'month.exportPeriod' : 'month.exportMonth');
     let summary = '';
     if (!m.rows || !m.rows.length) {
       list.innerHTML = '';
@@ -1503,8 +1622,11 @@
       for (const b of list.querySelectorAll('button, input')) b.disabled = state.busy;
       summary = monthSummary(match);
     }
-    const html = monthNote.html || (summary ? esc(summary) : '');
-    box.className = 'alifa-month-status' + (monthNote.html ? (monthNote.kind ? ' alifa-' + monthNote.kind : '') : summary ? ' alifa-ok' : '');
+    // before a quarter or a year is loaded: it takes a while, and it can be stopped
+    const long = !summary && !state.busy && (ISO_QUARTER.test(m.pick || '') || ISO_YEAR.test(m.pick || ''));
+    const html = monthNote.html || (summary ? esc(summary) : long ? esc(I.t('month.longHint')) : '');
+    const kind = monthNote.html ? monthNote.kind : summary ? (m.loaded.probeStopped ? 'warn' : 'ok') : '';
+    box.className = 'alifa-month-status' + (kind ? ' alifa-' + kind : '');
     box.innerHTML = html;
   }
 
@@ -1538,18 +1660,30 @@
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
-  /** Loads the receipts missing from the cache (e.g. after the tab was reloaded); false when one could not be loaded. */
+  /**
+   * Loads the receipts missing from the cache (e.g. after the tab was reloaded); false when one could not be loaded
+   * or the loading was stopped.
+   */
   async function ensureReceipts(list) {
     const missing = list.filter((o) => !receiptCache.has(o.id));
     const failed = [];
+    const timer = receiptTimer();
     for (let i = 0; i < missing.length; i++) {
-      monthSay(esc(I.t('st.loadingReceipt', { i: i + 1, n: missing.length })));
+      if (monthRun && monthRun.stop) {
+        if (i) saveMonth(true);
+        monthSay(esc(I.t('month.stopped')), 'warn');
+        return false;
+      }
+      monthSay(esc(timer.text(i + 1, missing.length, missing.length - i)));
+      monthBar(i / missing.length);
+      timer.begin();
       try {
         receiptCache.set(missing[i].id, await R.fetchReceipt(missing[i].id));
       } catch (e) {
         failed.push({ order: missing[i], error: e.message, code: e.code || null });
       }
       if (i < missing.length - 1) await sleep(300);
+      timer.end();
     }
     if (failed.length) {
       monthSay(failedHtml(failed, ''), 'bad');
@@ -1588,8 +1722,12 @@
       monthSay(esc(I.t('month.nothing')), 'bad');
       return;
     }
-    state.busy = true;
-    renderPanel();
+    // Stop and the progress only when receipts have to be loaded again (after the tab was reloaded)
+    if (parts.some((p) => p.x.list.some((o) => !receiptCache.has(o.id)))) startRun();
+    else {
+      state.busy = true;
+      renderPanel();
+    }
     try {
       if (!(await ensureReceipts(parts.flatMap((p) => p.x.list)))) return;
       const invoices = parts.filter((p) => p.row.on).length;
@@ -1609,8 +1747,7 @@
     } catch (e) {
       monthSay(contextError(e) + reportFor(e), 'bad');
     } finally {
-      state.busy = false;
-      renderPanel();
+      endRun();
     }
   }
 
@@ -1632,6 +1769,8 @@
     pick.addEventListener('change', () => {
       m.pick = pick.value;
       custom.hidden = m.pick !== 'custom';
+      // a message about the period chosen before goes, unless it belongs to the payments shown
+      if (!m.rows && !state.busy) monthNote = { html: '', kind: '' };
       saveMonth();
       renderMonth();
     });
@@ -1655,6 +1794,13 @@
       monthChanged();
     });
     panel.querySelector('.alifa-month-load').addEventListener('click', loadMonth);
+    // the loading stops after the request in progress; what is loaded stays
+    panel.querySelector('.alifa-month-stop').addEventListener('click', () => {
+      if (!monthRun || monthRun.stop) return;
+      monthRun.stop = true;
+      monthSay(esc(I.t('month.stopping')));
+      renderMonth();
+    });
     const statement = panel.querySelector('.alifa-month-statement');
     statement.value = m.statement;
     statement.addEventListener('input', () => {

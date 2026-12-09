@@ -2,6 +2,11 @@
 
 The version is in `manifest.json` and is shown in the panel header, on the invoice page and in the settings.
 
+## 1.26.3 - 2026-12-09
+
+- Invoices for a quarter or a year: the period list in "Invoices for a month" has the quarters and the years too (the previous month stays preselected). Joining orders into payments, the check against the bank statement, the marks of documents made before and "Save each as PDF" work the same as for a month. The ZIP with the CSV and ISDOC files is named by the period, for example "2026-Q4".
+- A long period takes a while, because every receipt is loaded: the panel shows how far it got, with a bar and, while receipts load, about how many minutes are left. "Stop" ends the loading; what is already loaded stays in the tab, so loading again goes on from there. Stopped while it adds orders that AliExpress skipped in the list, it shows the payments and says from which day such orders may be missing.
+
 ## 1.26.2 - 2026-12-09
 
 - An empty customer is hard to miss: when the company in "Invoice to" has no name, the invoice page says so above the fields, with a button to the company settings, and the customer block shows "Fill in your company" on the screen (it is not printed). "Save each as PDF" asks before the first print window: fill in the company, or save anyway. Once the company is filled in, it offers to continue.

@@ -1,6 +1,6 @@
 {
   "name": "combined-invoice-for-aliexpress",
-  "version": "1.26.2",
+  "version": "1.26.3",
   "private": true,
   "description": "Chrome extension that puts AliExpress orders paid with one bank payment on one invoice that matches the bank amount.",
   "license": "MIT",
