@@ -1251,6 +1251,10 @@
     renderPanel();
   }
 
+  /**
+   * Keeps the section in the tab, so it survives a reload. withReceipts: true keeps the receipts of the loaded orders,
+   * an array of order numbers the receipts of those orders (a loading that ended early).
+   */
   function saveMonth(withReceipts) {
     const m = state.month;
     try {
@@ -1261,13 +1265,20 @@
     } catch (e) { /* private window etc. */ }
     if (!withReceipts) return;
     try {
-      const ids = Object.keys(m.orders).filter((id) => receiptCache.has(id));
-      const json = JSON.stringify(Object.fromEntries(ids.map((id) => [id, receiptCache.get(id)])));
-      // the tab's storage is shared with AliExpress's own pages, so a long period does not fill it up
-      if (json.length > RECEIPTS_KEPT) throw new Error('too large');
-      sessionStorage.setItem(MONTH_RECEIPTS_KEY, json);
+      const ids = (Array.isArray(withReceipts) ? withReceipts : Object.keys(m.orders)).filter((id) => receiptCache.has(id));
+      // the tab's storage is shared with AliExpress's own pages: of a long period only the receipts that fit are
+      // kept, the others are loaded again when they are needed
+      const parts = [];
+      let size = 2;
+      for (const id of ids) {
+        const part = JSON.stringify(id) + ':' + JSON.stringify(receiptCache.get(id));
+        size += part.length + 1;
+        if (size > RECEIPTS_KEPT) break;
+        parts.push(part);
+      }
+      sessionStorage.setItem(MONTH_RECEIPTS_KEY, '{' + parts.join(',') + '}');
     } catch (e) {
-      // too large for the tab: the receipts are loaded again when the invoices are made
+      // the tab's storage is full: the receipts are loaded again when the invoices are made
       try { sessionStorage.removeItem(MONTH_RECEIPTS_KEY); } catch (x) { /* ignore */ }
     }
   }
@@ -1378,6 +1389,8 @@
     saveMonth();
     const run = startRun();
     const stopped = () => monthSay(esc(I.t('month.stopped')), 'warn');
+    // the paid orders of the period, whose receipts are loaded in step 2
+    let candidates = [];
     try {
       // 1. the order list (newest first) back to the first day of the period
       const now = new Date();
@@ -1401,7 +1414,7 @@
         }
       }
       // 2. the receipts of the paid orders of the period, also of orders added by number
-      const candidates = pageOrders().filter((o) => inPeriod(o.date) && !UNPAID.test(o.status));
+      candidates = pageOrders().filter((o) => inPeriod(o.date) && !UNPAID.test(o.status));
       for (const o of state.extra.values()) if (inPeriod(o.date) && !candidates.some((x) => x.id === o.id)) candidates.push(o);
       const entries = new Map();
       const failed = [];
@@ -1460,6 +1473,9 @@
     } catch (e) {
       monthSay(contextError(e) + reportFor(e), 'bad');
     } finally {
+      // stopped, signed out, a robot check or an error: the receipts loaded so far stay in the tab also when the page
+      // is reloaded (as for the robot check), so the next try goes on from there
+      if (!m.loaded && candidates.some((o) => receiptCache.has(o.id))) saveMonth(candidates.map((o) => o.id));
       endRun();
     }
   }
@@ -1668,9 +1684,10 @@
     const missing = list.filter((o) => !receiptCache.has(o.id));
     const failed = [];
     const timer = receiptTimer();
+    let got = 0;
     for (let i = 0; i < missing.length; i++) {
       if (monthRun && monthRun.stop) {
-        if (i) saveMonth(true);
+        if (got) saveMonth(true);
         monthSay(esc(I.t('month.stopped')), 'warn');
         return false;
       }
@@ -1679,17 +1696,21 @@
       timer.begin();
       try {
         receiptCache.set(missing[i].id, await R.fetchReceipt(missing[i].id));
+        got++;
       } catch (e) {
         failed.push({ order: missing[i], error: e.message, code: e.code || null });
+        // signed out or a robot check: no other receipt can be loaded either
+        if (e.code === 'login' || e.code === 'captcha') break;
       }
       if (i < missing.length - 1) await sleep(300);
       timer.end();
     }
+    // also when one failed: the loaded ones stay in the tab for the next try
+    if (got) saveMonth(true);
     if (failed.length) {
       monthSay(failedHtml(failed, ''), 'bad');
       return false;
     }
-    if (missing.length) saveMonth(true);
     return true;
   }
 
