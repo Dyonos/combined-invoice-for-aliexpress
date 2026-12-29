@@ -24,7 +24,7 @@
         const mtop = window.lib && window.lib.mtop;
         if (mtop && typeof mtop.request === 'function') return resolve(mtop);
         if (Date.now() - started > timeoutMs) return reject(bridgeError('noMtop'));
-        setTimeout(check, 250);
+        setTimeout(() => check(), 250);
       })();
     });
   }

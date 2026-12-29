@@ -615,7 +615,7 @@
       (function tick() {
         if (check()) return resolve(true);
         if (Date.now() - started > timeoutMs) return resolve(false);
-        setTimeout(tick, 250);
+        setTimeout(() => tick(), 250);
       })();
     });
   }
@@ -953,7 +953,7 @@
 
   // ---------------------------------------------------------------- receipts and invoice
 
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sleep = (ms) => new Promise((r) => setTimeout(() => r(), ms));
 
   /** Loads the receipts of the orders; returns null after showing the ones that could not be loaded. */
   async function loadReceipts(list, prefix) {

@@ -1085,7 +1085,7 @@
   // of its own. The page cannot tell a saved PDF from a closed print window: between two of them the bar at the bottom
   // can stop the rest (also Escape).
   const docKey = (d) => d.type + ':' + d.k;
-  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sleep = (ms) => new Promise((resolve) => setTimeout(() => resolve(), ms));
   let eachTimer = null;
 
   /** Waits until this tab is in front and has the focus: after the print window, and the window that saves the PDF. */
