@@ -17,8 +17,8 @@ const MY_ORDERS = 'https://www.aliexpress.com/p/order/index.html';
 const STORE = {
   chrome: 'https://chromewebstore.google.com/detail/combined-invoice-for-alie/ajnecbhkoohhidmgjphfdgeahjhmhfab',
   firefox: 'https://addons.mozilla.org/firefox/addon/combined-invoice-aliexpress/',
-  // Microsoft Edge Add-ons: in review. Put the address of the listing here once it is published.
-  edge: '',
+  // Only the id: the part with the name changes when the extension gets a new name.
+  edge: 'https://microsoftedge.microsoft.com/addons/detail/ahbokcigmmheiandpfhdnnfckdkpodmf',
 };
 const LANGS = ['en', 'sk', 'cs', 'de', 'pl'];
 
@@ -33,7 +33,7 @@ const TEXTS = {
     ogLocale: 'en_GB',
     guideSlug: 'one-invoice-for-several-aliexpress-orders',
     nav: { guide: 'Guide', faq: 'Questions' },
-    store: { chrome: 'Add to Chrome', firefox: 'Add to Firefox', edge: 'Microsoft Edge', soon: 'coming to Edge Add-ons' },
+    store: { chrome: 'Add to Chrome', firefox: 'Add to Firefox', edge: 'Add to Edge' },
     alt: {
       orders: 'The panel on the AliExpress My orders page: three orders ticked, the bank amount €37.70 and the message that the total matches.',
       invoice: 'The invoice made from the three orders, with the panel on the left and a green check that the total matches the bank amount.',
@@ -75,7 +75,7 @@ const TEXTS = {
         ['Is it free?', 'Yes. Free and open source under the MIT license, with no paid version and no account.'],
         ['Doesn\'t AliExpress give one invoice for several orders?', 'AliExpress makes a receipt for each order separately. When one checkout is split into orders from several stores, you get several receipts but one payment on your bank statement. The extension puts them together on one invoice.'],
         ['Can I use it for my accounting?', 'The invoice is compiled from your AliExpress order data. Whether it is enough for your bookkeeping or VAT depends on the rules in your country, so check with your accountant.'],
-        ['Which browsers does it work in?', 'Chrome and Edge 131 or newer and Firefox 142 or newer, on a computer.', 'Until it appears in Microsoft Edge Add-ons, Edge can install it from the Chrome Web Store.'],
+        ['Which browsers does it work in?', 'Chrome and Edge 131 or newer and Firefox 142 or newer, on a computer.'],
         ['Something doesn\'t work or is missing?', `Write it on the <a href="${BOARD}">feedback board</a>. You can post ideas and problems and vote for them without an account.`],
       ],
       ctaTitle: 'Get it free',
@@ -90,7 +90,7 @@ const TEXTS = {
       need: ['A computer with Chrome, Edge or Firefox.', 'Your AliExpress account.', 'The payment from your bank statement: the amount, and ideally the date.'],
       stepsTitle: 'Step by step',
       steps: [
-        ['1. Install the extension', ['Add Combined Invoice for AliExpress from the Chrome Web Store or Firefox Add-ons. It is free and needs no account.']],
+        ['1. Install the extension', ['Add Combined Invoice for AliExpress from the Chrome Web Store, Firefox Add-ons or Microsoft Edge Add-ons. It is free and needs no account.']],
         ['2. Open My orders', [`Sign in to AliExpress and open <a href="${MY_ORDERS}">My orders</a>. A panel appears in the bottom right corner, and every order gets an ${u('pick.label')} checkbox.`]],
         ['3. Fill in your company', [`Click ${u('panel.edit')} next to ${u('panel.invoiceTo')} and fill in the company the invoice is for: name, address, ${s['opt.f.ico']}, ${s['opt.f.dic']} and ${s['opt.f.icdph']}. You do this only once, and you can add more companies.`]],
         ['4. Find the orders of the payment', [
@@ -130,7 +130,7 @@ const TEXTS = {
     ogLocale: 'sk_SK',
     guideSlug: 'jedna-faktura-za-viac-objednavok-z-aliexpressu',
     nav: { guide: 'Návod', faq: 'Otázky' },
-    store: { chrome: 'Pridať do Chrome', firefox: 'Pridať do Firefoxu', edge: 'Microsoft Edge', soon: 'čoskoro v Edge Add-ons' },
+    store: { chrome: 'Pridať do Chrome', firefox: 'Pridať do Firefoxu', edge: 'Pridať do Edge' },
     alt: {
       orders: 'Panel na stránke Moje objednávky na AliExpresse: tri zaškrtnuté objednávky, suma z banky 37,70 € a správa, že súčet sedí.',
       invoice: 'Faktúra z troch objednávok s panelom vľavo a zelenou kontrolou, že súčet sedí so sumou z banky.',
@@ -172,7 +172,7 @@ const TEXTS = {
         ['Je doplnok zadarmo?', 'Áno. Je bezplatný a s otvoreným zdrojovým kódom pod licenciou MIT, bez platenej verzie a bez registrácie.'],
         ['Nedá AliExpress jednu faktúru za viac objednávok?', 'AliExpress vystaví účtenku ku každej objednávke zvlášť. Keď sa jeden nákup rozdelí na objednávky z viacerých obchodov, máte viac účteniek, ale na výpise jednu platbu. Doplnok ich spojí do jednej faktúry.'],
         ['Môžem faktúru použiť v účtovníctve?', 'Faktúra je zostavená z údajov vašich objednávok na AliExpresse. Či vám stačí ako doklad do účtovníctva alebo pre DPH, závisí od pravidiel vo vašej krajine, preto si to overte s tým, kto vám vedie účtovníctvo.'],
-        ['V ktorých prehliadačoch funguje?', 'V Chrome a Edge od verzie 131 a vo Firefoxe od verzie 142, na počítači.', 'Kým nebude v obchode Microsoft Edge Add-ons, dá sa v Edge nainštalovať z Chrome Web Store.'],
+        ['V ktorých prehliadačoch funguje?', 'V Chrome a Edge od verzie 131 a vo Firefoxe od verzie 142, na počítači.'],
         ['Niečo nefunguje alebo chýba?', `Napíšte to na <a href="${BOARD}">nástenku nápadov a problémov</a>. Nápady a problémy tam môžete pridávať aj za ne hlasovať bez registrácie.`],
       ],
       ctaTitle: 'Nainštalujte si doplnok zadarmo',
@@ -187,7 +187,7 @@ const TEXTS = {
       need: ['Počítač s prehliadačom Chrome, Edge alebo Firefox.', 'Váš účet na AliExpresse.', 'Platbu z výpisu z banky: sumu a ideálne aj dátum.'],
       stepsTitle: 'Krok za krokom',
       steps: [
-        ['1. Nainštalujte doplnok', ['Pridajte si Súhrnnú faktúru pre AliExpress z Chrome Web Store alebo z Firefox Add-ons. Je zadarmo a netreba registráciu.']],
+        ['1. Nainštalujte doplnok', ['Pridajte si Súhrnnú faktúru pre AliExpress z Chrome Web Store, z Firefox Add-ons alebo z Microsoft Edge Add-ons. Je zadarmo a netreba registráciu.']],
         ['2. Otvorte Moje objednávky', [`Prihláste sa na AliExpress a otvorte <a href="${MY_ORDERS}">Moje objednávky</a> (My orders). Vpravo dole sa objaví panel a pri každej objednávke políčko ${u('pick.label')}.`]],
         ['3. Vyplňte svoju firmu', [`Kliknite na ${u('panel.edit')} vedľa ${u('panel.invoiceTo')} a vyplňte firmu, na ktorú má byť faktúra: názov, adresu, ${s['opt.f.ico']}, ${s['opt.f.dic']} a ${s['opt.f.icdph']}. Stačí to urobiť raz a firiem môžete pridať aj viac.`]],
         ['4. Nájdite objednávky platby', [
@@ -227,7 +227,7 @@ const TEXTS = {
     ogLocale: 'cs_CZ',
     guideSlug: 'jedna-faktura-za-vice-objednavek-z-aliexpressu',
     nav: { guide: 'Návod', faq: 'Otázky' },
-    store: { chrome: 'Přidat do Chromu', firefox: 'Přidat do Firefoxu', edge: 'Microsoft Edge', soon: 'brzy v Edge Add-ons' },
+    store: { chrome: 'Přidat do Chromu', firefox: 'Přidat do Firefoxu', edge: 'Přidat do Edge' },
     alt: {
       orders: 'Panel na stránce Moje objednávky na AliExpressu: tři zaškrtnuté objednávky, částka z banky 37,70 € a zpráva, že součet sedí.',
       invoice: 'Faktura ze tří objednávek s panelem vlevo a zelenou kontrolou, že součet sedí s částkou z banky.',
@@ -269,7 +269,7 @@ const TEXTS = {
         ['Je doplněk zdarma?', 'Ano. Je bezplatný a s otevřeným zdrojovým kódem pod licencí MIT, bez placené verze a bez registrace.'],
         ['Nevystaví AliExpress jednu fakturu za více objednávek?', 'AliExpress vystaví účtenku ke každé objednávce zvlášť. Když se jeden nákup rozdělí na objednávky z více obchodů, máte více účtenek, ale na výpisu jednu platbu. Doplněk je spojí do jedné faktury.'],
         ['Mohu fakturu použít v účetnictví?', 'Faktura je sestavená z údajů vašich objednávek na AliExpressu. Zda vám stačí jako doklad do účetnictví nebo pro DPH, závisí na pravidlech ve vaší zemi, proto si to ověřte s tím, kdo vám vede účetnictví.'],
-        ['Ve kterých prohlížečích funguje?', 'V Chrome a Edge od verze 131 a ve Firefoxu od verze 142, na počítači.', 'Dokud nebude v obchodě Microsoft Edge Add-ons, lze ho v Edge nainstalovat z Chrome Web Store.'],
+        ['Ve kterých prohlížečích funguje?', 'V Chrome a Edge od verze 131 a ve Firefoxu od verze 142, na počítači.'],
         ['Něco nefunguje nebo chybí?', `Napište to na <a href="${BOARD}">nástěnku nápadů a problémů</a>. Nápady a problémy tam můžete přidávat i pro ně hlasovat bez registrace.`],
       ],
       ctaTitle: 'Nainstalujte si doplněk zdarma',
@@ -284,7 +284,7 @@ const TEXTS = {
       need: ['Počítač s prohlížečem Chrome, Edge nebo Firefox.', 'Váš účet na AliExpressu.', 'Platbu z výpisu z banky: částku a ideálně i datum.'],
       stepsTitle: 'Krok za krokem',
       steps: [
-        ['1. Nainstalujte doplněk', ['Přidejte si Souhrnnou fakturu pro AliExpress z Chrome Web Store nebo z Firefox Add-ons. Je zdarma a nepotřebuje registraci.']],
+        ['1. Nainstalujte doplněk', ['Přidejte si Souhrnnou fakturu pro AliExpress z Chrome Web Store, z Firefox Add-ons nebo z Microsoft Edge Add-ons. Je zdarma a nepotřebuje registraci.']],
         ['2. Otevřete Moje objednávky', [`Přihlaste se na AliExpress a otevřete <a href="${MY_ORDERS}">Moje objednávky</a>. Vpravo dole se objeví panel a u každé objednávky políčko ${u('pick.label')}.`]],
         ['3. Vyplňte svou firmu', [`Klikněte na ${u('panel.edit')} vedle ${u('panel.invoiceTo')} a vyplňte firmu, na kterou má být faktura: název, adresu, ${s['opt.f.ico']}, ${s['opt.f.dic']} a ${s['opt.f.icdph']}. Stačí to udělat jednou a firem můžete přidat i víc.`]],
         ['4. Najděte objednávky platby', [
@@ -324,7 +324,7 @@ const TEXTS = {
     ogLocale: 'de_DE',
     guideSlug: 'eine-rechnung-fuer-mehrere-aliexpress-bestellungen',
     nav: { guide: 'Anleitung', faq: 'Fragen' },
-    store: { chrome: 'Zu Chrome hinzufügen', firefox: 'Zu Firefox hinzufügen', edge: 'Microsoft Edge', soon: 'bald bei Edge Add-ons' },
+    store: { chrome: 'Zu Chrome hinzufügen', firefox: 'Zu Firefox hinzufügen', edge: 'Zu Edge hinzufügen' },
     alt: {
       orders: 'Das Panel auf der AliExpress-Seite „Meine Bestellungen“: drei angehakte Bestellungen, der Bankbetrag 37,70 € und die Meldung, dass die Summe stimmt.',
       invoice: 'Die Rechnung aus den drei Bestellungen mit dem Panel links und einem grünen Haken, dass die Summe zum Bankbetrag passt.',
@@ -366,7 +366,7 @@ const TEXTS = {
         ['Ist die Erweiterung kostenlos?', 'Ja. Sie ist kostenlos und quelloffen (MIT-Lizenz), ohne Bezahlversion und ohne Konto.'],
         ['Gibt AliExpress nicht selbst eine Rechnung für mehrere Bestellungen?', 'AliExpress stellt für jede Bestellung einen eigenen Beleg aus. Wird ein Einkauf auf Bestellungen bei mehreren Shops aufgeteilt, haben Sie mehrere Belege, aber nur eine Zahlung auf dem Kontoauszug. Die Erweiterung fasst sie auf einer Rechnung zusammen.'],
         ['Kann ich die Rechnung für die Buchhaltung verwenden?', 'Die Rechnung wird aus den Daten Ihrer AliExpress-Bestellungen zusammengestellt. Ob sie für Ihre Buchhaltung oder die Umsatzsteuer genügt, hängt von den Regeln in Ihrem Land ab. Fragen Sie im Zweifel Ihre Steuerberatung.'],
-        ['In welchen Browsern funktioniert sie?', 'In Chrome und Edge ab Version 131 und in Firefox ab Version 142, auf dem Computer.', 'Solange sie noch nicht bei Microsoft Edge Add-ons erschienen ist, lässt sie sich in Edge aus dem Chrome Web Store installieren.'],
+        ['In welchen Browsern funktioniert sie?', 'In Chrome und Edge ab Version 131 und in Firefox ab Version 142, auf dem Computer.'],
         ['Etwas funktioniert nicht oder fehlt?', `Schreiben Sie es auf das <a href="${BOARD}">Board für Ideen und Probleme</a>. Dort können Sie ohne Konto Ideen und Probleme melden und darüber abstimmen.`],
       ],
       ctaTitle: 'Jetzt kostenlos installieren',
@@ -381,7 +381,7 @@ const TEXTS = {
       need: ['Einen Computer mit Chrome, Edge oder Firefox.', 'Ihr AliExpress-Konto.', 'Die Zahlung aus dem Kontoauszug: den Betrag und am besten auch das Datum.'],
       stepsTitle: 'Schritt für Schritt',
       steps: [
-        ['1. Erweiterung installieren', ['Installieren Sie die Sammelrechnung für AliExpress aus dem Chrome Web Store oder von Firefox Add-ons. Sie ist kostenlos und braucht kein Konto.']],
+        ['1. Erweiterung installieren', ['Installieren Sie die Sammelrechnung für AliExpress aus dem Chrome Web Store, von Firefox Add-ons oder von Microsoft Edge Add-ons. Sie ist kostenlos und braucht kein Konto.']],
         ['2. „Meine Bestellungen“ öffnen', [`Melden Sie sich bei AliExpress an und öffnen Sie <a href="${MY_ORDERS}">Meine Bestellungen</a>. Unten rechts erscheint ein Panel, und jede Bestellung bekommt ein Kästchen ${u('pick.label')}.`]],
         ['3. Ihre Firma eintragen', [`Klicken Sie neben ${u('panel.invoiceTo')} auf ${u('panel.edit')} und tragen Sie die Firma ein, auf die die Rechnung lauten soll: Name, Adresse, ${s['opt.f.ico']}, ${s['opt.f.dic']} und ${s['opt.f.icdph']}. Das ist nur einmal nötig, und Sie können weitere Firmen hinzufügen.`]],
         ['4. Die Bestellungen der Zahlung finden', [
@@ -421,7 +421,7 @@ const TEXTS = {
     ogLocale: 'pl_PL',
     guideSlug: 'jedna-faktura-za-kilka-zamowien-z-aliexpress',
     nav: { guide: 'Poradnik', faq: 'Pytania' },
-    store: { chrome: 'Dodaj do Chrome', firefox: 'Dodaj do Firefoksa', edge: 'Microsoft Edge', soon: 'wkrótce w Edge Add-ons' },
+    store: { chrome: 'Dodaj do Chrome', firefox: 'Dodaj do Firefoksa', edge: 'Dodaj do Edge' },
     alt: {
       orders: 'Panel na stronie Moje zamówienia na AliExpress: trzy zaznaczone zamówienia, kwota z banku 37,70 € i komunikat, że suma się zgadza.',
       invoice: 'Faktura z trzech zamówień z panelem po lewej i zielonym potwierdzeniem, że suma zgadza się z kwotą z banku.',
@@ -463,7 +463,7 @@ const TEXTS = {
         ['Czy rozszerzenie jest darmowe?', 'Tak. Jest darmowe i ma otwarty kod źródłowy na licencji MIT, bez płatnej wersji i bez zakładania konta.'],
         ['Czy AliExpress nie wystawia jednej faktury za kilka zamówień?', 'AliExpress wystawia paragon do każdego zamówienia osobno. Gdy jeden zakup dzieli się na zamówienia z kilku sklepów, masz kilka paragonów, ale na wyciągu jedną płatność. Rozszerzenie łączy je w jedną fakturę.'],
         ['Czy mogę użyć faktury w księgowości?', 'Faktura jest tworzona z danych twoich zamówień na AliExpress. Czy wystarczy do księgowości lub rozliczenia VAT, zależy od przepisów w twoim kraju, więc sprawdź to z księgowym.'],
-        ['W jakich przeglądarkach działa?', 'W Chrome i Edge od wersji 131 oraz w Firefoksie od wersji 142, na komputerze.', 'Dopóki nie pojawi się w Microsoft Edge Add-ons, w Edge można je zainstalować z Chrome Web Store.'],
+        ['W jakich przeglądarkach działa?', 'W Chrome i Edge od wersji 131 oraz w Firefoksie od wersji 142, na komputerze.'],
         ['Coś nie działa albo czegoś brakuje?', `Napisz o tym na <a href="${BOARD}">tablicy pomysłów i problemów</a>. Możesz tam bez konta zgłaszać pomysły i problemy oraz na nie głosować.`],
       ],
       ctaTitle: 'Zainstaluj za darmo',
@@ -478,7 +478,7 @@ const TEXTS = {
       need: ['Komputera z przeglądarką Chrome, Edge albo Firefox.', 'Swojego konta AliExpress.', 'Płatności z wyciągu z banku: kwoty, a najlepiej także daty.'],
       stepsTitle: 'Krok po kroku',
       steps: [
-        ['1. Zainstaluj rozszerzenie', ['Dodaj rozszerzenie Zbiorcza faktura dla AliExpress z Chrome Web Store albo z Firefox Add-ons. Jest darmowe i nie wymaga konta.']],
+        ['1. Zainstaluj rozszerzenie', ['Dodaj rozszerzenie Zbiorcza faktura dla AliExpress z Chrome Web Store, z Firefox Add-ons albo z Microsoft Edge Add-ons. Jest darmowe i nie wymaga konta.']],
         ['2. Otwórz Moje zamówienia', [`Zaloguj się na AliExpress i otwórz <a href="${MY_ORDERS}">Moje zamówienia</a>. W prawym dolnym rogu pojawi się panel, a przy każdym zamówieniu pole ${u('pick.label')}.`]],
         ['3. Wpisz swoją firmę', [`Kliknij ${u('panel.edit')} obok ${u('panel.invoiceTo')} i wpisz firmę, na którą ma być faktura: nazwę, adres, ${s['opt.f.ico']}, ${s['opt.f.dic']} i ${s['opt.f.icdph']}. Robisz to tylko raz i możesz dodać więcej firm.`]],
         ['4. Znajdź zamówienia płatności', [
@@ -533,13 +533,10 @@ function pathOf(lang, page) {
 
 function storeButtons(lang) {
   const t = T[lang].store;
-  const edge = STORE.edge
-    ? `<a class="store" href="${STORE.edge}">${t.edge}<small>Microsoft Edge Add-ons</small></a>`
-    : `<span class="store soon">${t.edge}<small>${t.soon}</small></span>`;
   return `<div class="stores">
       <a class="store" href="${STORE.chrome}">${t.chrome}<small>Chrome Web Store</small></a>
       <a class="store" href="${STORE.firefox}">${t.firefox}<small>Firefox Add-ons</small></a>
-      ${edge}
+      <a class="store" href="${STORE.edge}">${t.edge}<small>Microsoft Edge Add-ons</small></a>
     </div>`;
 }
 
@@ -548,7 +545,7 @@ function figure(lang, base, name, caption, eager) {
 }
 
 function faqList(items) {
-  return items.map(([q, a, edgeHint]) => `<details><summary>${q}</summary><p>${a}${edgeHint && !STORE.edge ? ' ' + edgeHint : ''}</p></details>`).join('\n      ');
+  return items.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n      ');
 }
 
 function layout(lang, page, { title, description, body, jsonLd }) {
