@@ -20,19 +20,19 @@ description come from the extension itself (`_locales`), in 17 languages.
 **Description:**
 
 ```
-Need invoices for your AliExpress purchases? Get one invoice per bank payment, with a total that matches your bank statement to the cent - for a single payment or a whole month at once.
+Need invoices for your AliExpress purchases? Get one invoice per bank payment, with a total that matches your bank statement to the cent - for a single payment or for a whole month, quarter or year at once.
 
 WHAT YOU GET
 • One invoice for one payment: all orders paid in one checkout on one invoice, with items, shipping, discounts, fees and a VAT summary.
 • No searching: enter the amount from your bank statement and the extension finds the orders behind it.
 • Exact to the cent: every amount comes from the official AliExpress receipt of the order.
-• A whole month in a few clicks: load the orders of a month, check them against your bank statement and save every invoice as a PDF of its own, named by its date. Payments that already have an invoice are marked.
+• A whole month, quarter or year in a few clicks: load its orders, check them against your bank statement and save every invoice as a PDF of its own, named by its date. Payments that already have an invoice are marked.
 • Credit notes for refunded orders.
 • Ready for accounting: PDF, CSV and ISDOC (Czech and Slovak e-invoice standard).
 
 HOW IT WORKS
 1. Open My orders on AliExpress. The extension adds a small panel there.
-2. Enter the amount from your bank statement, tick the orders, or load a whole month.
+2. Enter the amount from your bank statement, tick the orders, or load a whole month, quarter or year.
 3. Choose your company and save the invoice as a PDF.
 
 MORE
@@ -58,19 +58,19 @@ description: in the Dashboard choose the language under "Current editing languag
 **Description:**
 
 ```
-Potrebuješ faktúry za nákupy na AliExpresse? Získaj jednu faktúru na každú platbu z banky a jej suma sedí s výpisom na cent - za jednu platbu aj za celý mesiac naraz.
+Potrebuješ faktúry za nákupy na AliExpresse? Získaj jednu faktúru na každú platbu z banky a jej suma sedí s výpisom na cent - za jednu platbu aj za celý mesiac, štvrťrok či rok naraz.
 
 ČO ZÍSKAŠ
 • Jedna faktúra na jednu platbu: všetky objednávky zaplatené naraz na jednej faktúre, s položkami, dopravou, zľavami, poplatkami a súhrnom DPH.
 • Žiadne hľadanie: zadaj sumu z výpisu z banky a doplnok nájde objednávky, ktoré k nej patria.
 • Presne na cent: každá suma pochádza z oficiálnej účtenky objednávky na AliExpresse.
-• Celý mesiac na pár kliknutí: načítaj objednávky za mesiac, skontroluj ich s výpisom z banky a ulož každú faktúru ako samostatné PDF s názvom podľa dátumu. Platby, ktoré už faktúru majú, sú označené.
+• Celý mesiac, štvrťrok aj rok na pár kliknutí: načítaj objednávky za vybrané obdobie, skontroluj ich s výpisom z banky a ulož každú faktúru ako samostatné PDF s názvom podľa dátumu. Platby, ktoré už faktúru majú, sú označené.
 • Dobropisy k vráteným objednávkam.
 • Pripravené pre účtovníctvo: PDF, CSV aj ISDOC (český a slovenský štandard elektronickej faktúry).
 
 AKO TO FUNGUJE
 1. Otvor na AliExpresse Moje objednávky. Doplnok tam pridá malý panel.
-2. Zadaj sumu z výpisu z banky, zaškrtni objednávky alebo načítaj celý mesiac.
+2. Zadaj sumu z výpisu z banky, zaškrtni objednávky alebo načítaj celý mesiac, štvrťrok či rok.
 3. Vyber svoju firmu a faktúru ulož ako PDF.
 
 ĎALŠIE MOŽNOSTI
@@ -91,19 +91,19 @@ Doplnok nie je spojený s AliExpressom ani s Alibabou. Faktúru zostavuješ ty z
 **Description:**
 
 ```
-Potřebujete faktury za nákupy na AliExpressu? Získejte ke každé platbě z banky jednu fakturu, jejíž částka sedí s bankovním výpisem do haléře - za jednu platbu i za celý měsíc najednou.
+Potřebujete faktury za nákupy na AliExpressu? Získejte ke každé platbě z banky jednu fakturu, jejíž částka sedí s bankovním výpisem do haléře - za jednu platbu i za celý měsíc, čtvrtletí či rok najednou.
 
 CO ZÍSKÁTE
 • Jedna faktura na jednu platbu: všechny objednávky zaplacené najednou na jedné faktuře, s položkami, dopravou, slevami, poplatky a rekapitulací DPH.
 • Žádné hledání: zadejte částku z bankovního výpisu a doplněk najde objednávky, které k ní patří.
 • Přesně do haléře: každá částka pochází z oficiální účtenky objednávky na AliExpressu.
-• Celý měsíc na pár kliknutí: načtěte objednávky za měsíc, zkontrolujte je podle bankovního výpisu a uložte každou fakturu jako samostatné PDF s názvem podle data. Platby, které už fakturu mají, jsou označené.
+• Celý měsíc, čtvrtletí i rok na pár kliknutí: načtěte objednávky za vybrané období, zkontrolujte je podle bankovního výpisu a uložte každou fakturu jako samostatné PDF s názvem podle data. Platby, které už fakturu mají, jsou označené.
 • Dobropisy k vráceným objednávkám.
 • Připraveno pro účetnictví: PDF, CSV i ISDOC (český a slovenský standard elektronické faktury).
 
 JAK TO FUNGUJE
 1. Otevřete na AliExpressu Moje objednávky. Doplněk tam přidá malý panel.
-2. Zadejte částku z bankovního výpisu, zaškrtněte objednávky nebo načtěte celý měsíc.
+2. Zadejte částku z bankovního výpisu, zaškrtněte objednávky nebo načtěte celý měsíc, čtvrtletí či rok.
 3. Vyberte svou firmu a uložte fakturu jako PDF.
 
 DALŠÍ MOŽNOSTI
@@ -124,19 +124,19 @@ Doplněk není spojen s AliExpressem ani s Alibabou. Fakturu sestavujete vy z ú
 **Description:**
 
 ```
-Számlákra van szükséged az AliExpress-vásárlásaidról? Minden banki fizetésről egy számlát kapsz, amelynek végösszege fillérre pontosan egyezik a bankszámlakivonatoddal - akár egyetlen fizetésről, akár egy egész hónapról egyszerre.
+Számlákra van szükséged az AliExpress-vásárlásaidról? Minden banki fizetésről egy számlát kapsz, amelynek végösszege fillérre pontosan egyezik a bankszámlakivonatoddal - akár egyetlen fizetésről, akár egy egész hónapról, negyedévről vagy évről egyszerre.
 
 MIT KAPSZ
 • Egy fizetés, egy számla: az egyszerre kifizetett összes rendelés egyetlen számlán, a tételekkel, a szállítással, a kedvezményekkel, a díjakkal és az áfaösszesítővel.
 • Nincs keresgélés: add meg a bankszámlakivonatodon szereplő összeget, és a bővítmény megkeresi a hozzá tartozó rendeléseket.
 • Fillérre pontosan: minden összeg a rendelés hivatalos AliExpress-nyugtájáról származik.
-• Egy egész hónap néhány kattintással: töltsd be egy hónap rendeléseit, egyeztesd őket a bankszámlakivonatoddal, és ments el minden számlát külön PDF-ként, dátum szerinti fájlnévvel. Jelölve látod azokat a fizetéseket, amelyekről már van számla.
+• Egy egész hónap, negyedév vagy év néhány kattintással: töltsd be a kiválasztott időszak rendeléseit, egyeztesd őket a bankszámlakivonatoddal, és ments el minden számlát külön PDF-ként, dátum szerinti fájlnévvel. Jelölve látod azokat a fizetéseket, amelyekről már van számla.
 • Helyesbítő számlák a visszatérített rendelésekhez.
 • Könyvelésre készen: PDF, CSV és ISDOC (cseh és szlovák e-számla-szabvány).
 
 HOGYAN MŰKÖDIK
 1. Nyisd meg az AliExpressen a Rendeléseim oldalt. A bővítmény ott megjelenít egy kis panelt.
-2. Add meg a bankszámlakivonatodon szereplő összeget, jelöld be a rendeléseket, vagy töltsd be egy egész hónap rendeléseit.
+2. Add meg a bankszámlakivonatodon szereplő összeget, jelöld be a rendeléseket, vagy töltsd be egy egész hónap, negyedév vagy év rendeléseit.
 3. Válaszd ki a cégedet, és mentsd el a számlát PDF-ként.
 
 TOVÁBBI LEHETŐSÉGEK
@@ -157,19 +157,19 @@ A bővítmény független az AliExpresstől és az Alibabától. A számlát te 
 **Description:**
 
 ```
-Potrzebujesz faktur za zakupy na AliExpress? Otrzymasz jedną fakturę na każdą płatność z banku, a jej kwota zgadza się z wyciągiem bankowym co do grosza - za jedną płatność albo za cały miesiąc naraz.
+Potrzebujesz faktur za zakupy na AliExpress? Otrzymasz jedną fakturę na każdą płatność z banku, a jej kwota zgadza się z wyciągiem bankowym co do grosza - za jedną płatność albo za cały miesiąc, kwartał czy rok naraz.
 
 CO ZYSKUJESZ
 • Jedna faktura na jedną płatność: wszystkie zamówienia opłacone za jednym razem na jednej fakturze, z pozycjami, wysyłką, rabatami, opłatami i podsumowaniem VAT.
 • Bez szukania: wpisz kwotę z wyciągu bankowego, a rozszerzenie znajdzie zamówienia, które się na nią składają.
 • Dokładnie co do grosza: każda kwota pochodzi z oficjalnego paragonu zamówienia w AliExpress.
-• Cały miesiąc w kilku kliknięciach: wczytaj zamówienia z miesiąca, porównaj je z wyciągiem bankowym i zapisz każdą fakturę jako osobny plik PDF z datą w nazwie. Płatności, które mają już fakturę, są oznaczone.
+• Cały miesiąc, kwartał lub rok w kilku kliknięciach: wczytaj zamówienia z wybranego okresu, porównaj je z wyciągiem bankowym i zapisz każdą fakturę jako osobny plik PDF z datą w nazwie. Płatności, które mają już fakturę, są oznaczone.
 • Faktury korygujące do zamówień ze zwrotem pieniędzy.
 • Gotowe do księgowości: PDF, CSV i ISDOC (czeski i słowacki standard e-faktury).
 
 JAK TO DZIAŁA
 1. Otwórz w AliExpress Moje zamówienia. Rozszerzenie doda tam mały panel.
-2. Wpisz kwotę z wyciągu bankowego, zaznacz zamówienia albo wczytaj cały miesiąc.
+2. Wpisz kwotę z wyciągu bankowego, zaznacz zamówienia albo wczytaj cały miesiąc, kwartał lub rok.
 3. Wybierz swoją firmę i zapisz fakturę jako PDF.
 
 WIĘCEJ MOŻLIWOŚCI
@@ -190,19 +190,19 @@ Rozszerzenie nie jest powiązane z AliExpress ani z Alibabą. Fakturę zestawias
 **Description:**
 
 ```
-Brauchen Sie Rechnungen für Ihre AliExpress-Einkäufe? Sie erhalten für jede Bankzahlung eine Rechnung, deren Betrag auf den Cent genau mit Ihrem Kontoauszug übereinstimmt - für eine einzelne Zahlung oder einen ganzen Monat auf einmal.
+Brauchen Sie Rechnungen für Ihre AliExpress-Einkäufe? Sie erhalten für jede Bankzahlung eine Rechnung, deren Betrag auf den Cent genau mit Ihrem Kontoauszug übereinstimmt - für eine einzelne Zahlung oder für einen ganzen Monat, ein Quartal oder ein Jahr auf einmal.
 
 WAS SIE BEKOMMEN
 • Eine Rechnung pro Zahlung: alle in einem Bezahlvorgang bezahlten Bestellungen auf einer Rechnung, mit Positionen, Versand, Rabatten, Gebühren und MwSt.-Übersicht.
 • Kein Suchen: Geben Sie den Betrag aus Ihrem Kontoauszug ein, und die Erweiterung findet die zugehörigen Bestellungen.
 • Auf den Cent genau: Jeder Betrag stammt aus dem offiziellen AliExpress-Beleg der Bestellung.
-• Ein ganzer Monat mit wenigen Klicks: Laden Sie die Bestellungen eines Monats, gleichen Sie sie mit Ihrem Kontoauszug ab und speichern Sie jede Rechnung als eigenes PDF, benannt nach ihrem Datum. Zahlungen, für die es schon eine Rechnung gibt, sind markiert.
+• Ein ganzer Monat, ein Quartal oder ein Jahr mit wenigen Klicks: Laden Sie die Bestellungen des gewählten Zeitraums, gleichen Sie sie mit Ihrem Kontoauszug ab und speichern Sie jede Rechnung als eigenes PDF, benannt nach ihrem Datum. Zahlungen, für die es schon eine Rechnung gibt, sind markiert.
 • Gutschriften für erstattete Bestellungen.
 • Bereit für die Buchhaltung: PDF, CSV und ISDOC (tschechischer und slowakischer E-Rechnungsstandard).
 
 SO FUNKTIONIERT ES
 1. Öffnen Sie bei AliExpress Meine Bestellungen. Die Erweiterung fügt dort ein kleines Panel hinzu.
-2. Geben Sie den Betrag aus Ihrem Kontoauszug ein, haken Sie die Bestellungen an oder laden Sie einen ganzen Monat.
+2. Geben Sie den Betrag aus Ihrem Kontoauszug ein, haken Sie die Bestellungen an oder laden Sie einen ganzen Monat, ein Quartal oder ein Jahr.
 3. Wählen Sie Ihre Firma aus und speichern Sie die Rechnung als PDF.
 
 WEITERE FUNKTIONEN
@@ -223,19 +223,19 @@ Die Erweiterung steht in keiner Verbindung zu AliExpress oder Alibaba. Die Rechn
 **Description:**
 
 ```
-Aveți nevoie de facturi pentru cumpărăturile de pe AliExpress? Primiți câte o factură pentru fiecare plată bancară, iar totalul ei corespunde până la ultimul cent cu extrasul bancar - pentru o singură plată sau pentru o lună întreagă deodată.
+Aveți nevoie de facturi pentru cumpărăturile de pe AliExpress? Primiți câte o factură pentru fiecare plată bancară, iar totalul ei corespunde până la ultimul cent cu extrasul bancar - pentru o singură plată sau pentru o lună, un trimestru ori un an întreg deodată.
 
 CE OBȚINEȚI
 • O factură pentru o plată: toate comenzile achitate deodată pe o singură factură, cu articolele, transportul, reducerile, taxele și un rezumat al TVA.
 • Fără căutări: introduceți suma din extrasul bancar, iar extensia găsește comenzile care îi corespund.
 • Exact până la ultimul cent: fiecare sumă provine din chitanța oficială AliExpress a comenzii.
-• O lună întreagă în câteva clicuri: încărcați comenzile dintr-o lună, verificați-le cu extrasul bancar și salvați fiecare factură ca PDF separat, denumit după data ei. Plățile care au deja factură sunt marcate.
+• O lună, un trimestru sau un an întreg în câteva clicuri: încărcați comenzile din perioada aleasă, verificați-le cu extrasul bancar și salvați fiecare factură ca PDF separat, denumit după data ei. Plățile care au deja factură sunt marcate.
 • Facturi de stornare pentru comenzile rambursate.
 • Gata pentru contabilitate: PDF, CSV și ISDOC (standardul ceh și slovac de factură electronică).
 
 CUM FUNCȚIONEAZĂ
 1. Deschideți Comenzile mele pe AliExpress. Extensia adaugă acolo un mic panou.
-2. Introduceți suma din extrasul bancar, bifați comenzile sau încărcați o lună întreagă.
+2. Introduceți suma din extrasul bancar, bifați comenzile sau încărcați o lună, un trimestru ori un an întreg.
 3. Alegeți firma și salvați factura ca PDF.
 
 ALTE FUNCȚII
@@ -256,19 +256,19 @@ Extensia nu este afiliată cu AliExpress sau Alibaba. Factura o întocmiți chia
 **Description:**
 
 ```
-¿Necesitas facturas de tus compras en AliExpress? Obtén una factura por cada pago bancario, con un total que coincide hasta el último céntimo con tu extracto bancario - para un solo pago o para todo un mes de una vez.
+¿Necesitas facturas de tus compras en AliExpress? Obtén una factura por cada pago bancario, con un total que coincide hasta el último céntimo con tu extracto bancario - para un solo pago o para todo un mes, trimestre o año de una vez.
 
 LO QUE OBTIENES
 • Un pago, una factura: todos los pedidos pagados de una sola vez, reunidos en una única factura con artículos, envío, descuentos, tasas y resumen del IVA.
 • Olvídate de buscar: introduce el importe de tu extracto bancario y la extensión encuentra los pedidos que lo componen.
 • Precisión al céntimo: cada importe procede del recibo oficial del pedido en AliExpress.
-• Todo un mes en pocos clics: carga los pedidos de un mes, compruébalos con tu extracto bancario y guarda cada factura en su propio PDF, con la fecha en el nombre. Los pagos que ya tienen factura aparecen marcados.
+• Todo un mes, trimestre o año en pocos clics: carga los pedidos del período elegido, compruébalos con tu extracto bancario y guarda cada factura en su propio PDF, con la fecha en el nombre. Los pagos que ya tienen factura aparecen marcados.
 • Facturas rectificativas para los pedidos reembolsados.
 • Listo para la contabilidad: PDF, CSV e ISDOC (estándar checo y eslovaco de factura electrónica).
 
 CÓMO FUNCIONA
 1. Abre Mis pedidos en AliExpress. La extensión añade allí un pequeño panel.
-2. Introduce el importe de tu extracto bancario, marca los pedidos o carga un mes entero.
+2. Introduce el importe de tu extracto bancario, marca los pedidos o carga un mes, un trimestre o un año entero.
 3. Elige tu empresa y guarda la factura como PDF.
 
 MÁS FUNCIONES
@@ -289,19 +289,19 @@ Esta extensión no está vinculada a AliExpress ni a Alibaba. La factura la elab
 **Description:**
 
 ```
-Besoin de factures pour vos achats sur AliExpress ? Obtenez une facture par paiement bancaire, avec un total qui correspond au centime près à votre relevé bancaire - pour un seul paiement ou pour tout un mois en une seule fois.
+Besoin de factures pour vos achats sur AliExpress ? Obtenez une facture par paiement bancaire, avec un total qui correspond au centime près à votre relevé bancaire - pour un seul paiement ou pour tout un mois, un trimestre ou une année en une seule fois.
 
 CE QUE VOUS OBTENEZ
 • Un paiement, une facture : toutes les commandes réglées en une seule fois, réunies sur une seule facture avec les articles, la livraison, les remises, les frais et un récapitulatif de la TVA.
 • Plus besoin de chercher : saisissez le montant figurant sur votre relevé bancaire et l’extension trouve les commandes correspondantes.
 • Exact au centime près : chaque montant provient du reçu officiel AliExpress de la commande.
-• Tout un mois en quelques clics : chargez les commandes d’un mois, comparez-les à votre relevé bancaire et enregistrez chaque facture dans un PDF distinct, nommé d’après sa date. Les paiements qui ont déjà une facture sont signalés.
+• Tout un mois, un trimestre ou une année en quelques clics : chargez les commandes de la période choisie, comparez-les à votre relevé bancaire et enregistrez chaque facture dans un PDF distinct, nommé d’après sa date. Les paiements qui ont déjà une facture sont signalés.
 • Avoirs pour les commandes remboursées.
 • Prêt pour la comptabilité : PDF, CSV et ISDOC (norme tchèque et slovaque de facture électronique).
 
 COMMENT ÇA FONCTIONNE
 1. Ouvrez Mes commandes sur AliExpress. L’extension y ajoute un petit panneau.
-2. Saisissez le montant figurant sur votre relevé bancaire, cochez les commandes ou chargez un mois entier.
+2. Saisissez le montant figurant sur votre relevé bancaire, cochez les commandes ou chargez un mois, un trimestre ou une année entière.
 3. Choisissez votre société et enregistrez la facture au format PDF.
 
 AUTRES FONCTIONNALITÉS
@@ -322,19 +322,19 @@ Cette extension n’est affiliée ni à AliExpress ni à Alibaba. La facture est
 **Description:**
 
 ```
-Precisa de faturas das suas compras no AliExpress? Obtenha uma fatura por cada pagamento bancário, com um total que corresponde até ao último cêntimo ao seu extrato bancário - para um só pagamento ou para um mês inteiro de uma vez.
+Precisa de faturas das suas compras no AliExpress? Obtenha uma fatura por cada pagamento bancário, com um total que corresponde até ao último cêntimo ao seu extrato bancário - para um só pagamento ou para um mês, trimestre ou ano inteiro de uma vez.
 
 O QUE OBTÉM
 • Um pagamento, uma fatura: todas as encomendas pagas de uma só vez, reunidas numa única fatura com artigos, envio, descontos, taxas e resumo do IVA.
 • Sem ter de procurar: introduza o valor do seu extrato bancário e a extensão encontra as encomendas correspondentes.
 • Precisão ao cêntimo: cada valor provém do recibo oficial da encomenda no AliExpress.
-• Um mês inteiro em poucos cliques: carregue as encomendas de um mês, confira-as com o seu extrato bancário e guarde cada fatura num PDF próprio, com a data no nome. Os pagamentos que já têm fatura ficam assinalados.
+• Um mês, trimestre ou ano inteiro em poucos cliques: carregue as encomendas do período escolhido, confira-as com o seu extrato bancário e guarde cada fatura num PDF próprio, com a data no nome. Os pagamentos que já têm fatura ficam assinalados.
 • Notas de crédito para encomendas reembolsadas.
 • Pronto para a contabilidade: PDF, CSV e ISDOC (norma checa e eslovaca de fatura eletrónica).
 
 COMO FUNCIONA
 1. Abra As minhas encomendas no AliExpress. A extensão acrescenta um pequeno painel a essa página.
-2. Introduza o valor do seu extrato bancário, assinale as encomendas ou carregue um mês inteiro.
+2. Introduza o valor do seu extrato bancário, assinale as encomendas ou carregue um mês, trimestre ou ano inteiro.
 3. Escolha a sua empresa e guarde a fatura como PDF.
 
 MAIS FUNCIONALIDADES
@@ -355,19 +355,19 @@ Esta extensão não está associada ao AliExpress nem ao Alibaba. A fatura é el
 **Description:**
 
 ```
-Нужны счета за покупки на AliExpress? Получите один счёт на каждый банковский платёж, и его сумма до копейки совпадёт с банковской выпиской - за один платёж или сразу за целый месяц.
+Нужны счета за покупки на AliExpress? Получите один счёт на каждый банковский платёж, и его сумма до копейки совпадёт с банковской выпиской - за один платёж или сразу за целый месяц, квартал или год.
 
 ЧТО ВЫ ПОЛУЧАЕТЕ
 • Один счёт на один платёж: все заказы, оплаченные за один раз, в одном счёте с товарами, доставкой, скидками, сборами и сводкой по НДС.
 • Никаких поисков: введите сумму из банковской выписки, и расширение найдёт заказы, из которых она складывается.
 • Точно до копейки: каждая сумма берётся из официального чека заказа на AliExpress.
-• Целый месяц в несколько кликов: загрузите заказы за месяц, сверьте их с банковской выпиской и сохраните каждый счёт в отдельный PDF с датой в названии. Платежи, по которым счёт уже создан, отмечены.
+• Целый месяц, квартал или год в несколько кликов: загрузите заказы за выбранный период, сверьте их с банковской выпиской и сохраните каждый счёт в отдельный PDF с датой в названии. Платежи, по которым счёт уже создан, отмечены.
 • Кредит-ноты для заказов с возвратом денег.
 • Готово для бухгалтерии: PDF, CSV и ISDOC (чешский и словацкий стандарт электронных счетов).
 
 КАК ЭТО РАБОТАЕТ
 1. Откройте на AliExpress «Мои заказы». Расширение добавит туда небольшую панель.
-2. Введите сумму из банковской выписки, отметьте заказы или загрузите целый месяц.
+2. Введите сумму из банковской выписки, отметьте заказы или загрузите целый месяц, квартал или год.
 3. Выберите свою компанию и сохраните счёт в PDF.
 
 ДРУГИЕ ВОЗМОЖНОСТИ
@@ -388,19 +388,19 @@ Esta extensão não está associada ao AliExpress nem ao Alibaba. A fatura é el
 **Description:**
 
 ```
-Ti servono le fatture dei tuoi acquisti su AliExpress? Ottieni una fattura per ogni pagamento bancario, con un totale che coincide al centesimo con il tuo estratto conto - per un solo pagamento o per un intero mese in un colpo solo.
+Ti servono le fatture dei tuoi acquisti su AliExpress? Ottieni una fattura per ogni pagamento bancario, con un totale che coincide al centesimo con il tuo estratto conto - per un solo pagamento o per un intero mese, trimestre o anno in un colpo solo.
 
 COSA OTTIENI
 • Un pagamento, una fattura: tutti gli ordini pagati con un solo checkout, riuniti in un’unica fattura con articoli, spedizione, sconti, commissioni e riepilogo IVA.
 • Niente ricerche: inserisci l’importo dell’estratto conto e l’estensione trova gli ordini corrispondenti.
 • Precisione al centesimo: ogni importo proviene dalla ricevuta ufficiale AliExpress dell’ordine.
-• Un intero mese in pochi clic: carica gli ordini di un mese, confrontali con l’estratto conto e salva ogni fattura in un PDF a sé, con la data nel nome. I pagamenti che hanno già una fattura vengono contrassegnati.
+• Un intero mese, trimestre o anno in pochi clic: carica gli ordini del periodo scelto, confrontali con l’estratto conto e salva ogni fattura in un PDF a sé, con la data nel nome. I pagamenti che hanno già una fattura vengono contrassegnati.
 • Note di credito per gli ordini rimborsati.
 • Pronto per la contabilità: PDF, CSV e ISDOC (standard ceco e slovacco per la fattura elettronica).
 
 COME FUNZIONA
 1. Apri I miei ordini su AliExpress. L’estensione aggiunge un piccolo pannello alla pagina.
-2. Inserisci l’importo dell’estratto conto, spunta gli ordini o carica un intero mese.
+2. Inserisci l’importo dell’estratto conto, spunta gli ordini o carica un intero mese, trimestre o anno.
 3. Scegli la tua azienda e salva la fattura come PDF.
 
 ALTRE FUNZIONALITÀ
@@ -421,19 +421,19 @@ Questa estensione non è affiliata ad AliExpress né ad Alibaba. La fattura la c
 **Description:**
 
 ```
-Facturen nodig voor je aankopen op AliExpress? Je krijgt één factuur per bankbetaling, met een totaal dat tot op de cent klopt met je bankafschrift - voor één betaling of voor een hele maand tegelijk.
+Facturen nodig voor je aankopen op AliExpress? Je krijgt één factuur per bankbetaling, met een totaal dat tot op de cent klopt met je bankafschrift - voor één betaling of voor een hele maand, een kwartaal of een jaar tegelijk.
 
 WAT JE KRIJGT
 • Eén betaling, één factuur: alle bestellingen die je in één keer hebt afgerekend, samen op één factuur met artikelen, verzendkosten, kortingen, toeslagen en een btw-overzicht.
 • Geen zoekwerk: vul het bedrag van je bankafschrift in en de extensie vindt de bestellingen die erbij horen.
 • Tot op de cent nauwkeurig: elk bedrag komt uit het officiële AliExpress-ontvangstbewijs van de bestelling.
-• Een hele maand met een paar klikken: laad de bestellingen van een maand, vergelijk ze met je bankafschrift en sla elke factuur op als aparte pdf met de datum in de naam. Betalingen die al een factuur hebben, worden gemarkeerd.
+• Een hele maand, een kwartaal of een jaar met een paar klikken: laad de bestellingen van de gekozen periode, vergelijk ze met je bankafschrift en sla elke factuur op als aparte pdf met de datum in de naam. Betalingen die al een factuur hebben, worden gemarkeerd.
 • Creditnota’s voor terugbetaalde bestellingen.
 • Klaar voor de boekhouding: pdf, CSV en ISDOC (Tsjechische en Slowaakse standaard voor e-facturen).
 
 ZO WERKT HET
 1. Open Mijn bestellingen op AliExpress. De extensie voegt daar een klein paneel toe.
-2. Vul het bedrag van je bankafschrift in, vink de bestellingen aan of laad een hele maand.
+2. Vul het bedrag van je bankafschrift in, vink de bestellingen aan of laad een hele maand, een kwartaal of een jaar.
 3. Kies je bedrijf en sla de factuur op als pdf.
 
 MEER FUNCTIES
@@ -454,19 +454,19 @@ Deze extensie is niet verbonden aan AliExpress of Alibaba. Je stelt de factuur z
 **Description:**
 
 ```
-AliExpress alışverişleriniz için faturaya mı ihtiyacınız var? Her banka ödemesi için, toplamı banka ekstrenizle kuruşu kuruşuna eşleşen tek bir fatura alın - ister tek bir ödeme için, ister bütün bir ay için tek seferde.
+AliExpress alışverişleriniz için faturaya mı ihtiyacınız var? Her banka ödemesi için, toplamı banka ekstrenizle kuruşu kuruşuna eşleşen tek bir fatura alın - ister tek bir ödeme için, ister bütün bir ay, çeyrek veya yıl için tek seferde.
 
 NE ELDE EDERSİNİZ
 • Bir ödemeye bir fatura: tek seferde ödenen tüm siparişler tek bir faturada, ürünler, kargo, indirimler, ücretler ve KDV özetiyle.
 • Aramaya gerek yok: banka ekstrenizdeki tutarı girin, uzantı bu tutarı oluşturan siparişleri bulur.
 • Kuruşu kuruşuna doğru: her tutar, siparişin resmî AliExpress makbuzundan alınır.
-• Birkaç tıklamayla bütün bir ay: bir ayın siparişlerini yükleyin, banka ekstrenizle kontrol edin ve her faturayı tarihine göre adlandırılmış ayrı bir PDF olarak kaydedin. Zaten faturası olan ödemeler işaretlenir.
+• Birkaç tıklamayla bütün bir ay, çeyrek veya yıl: seçilen dönemin siparişlerini yükleyin, banka ekstrenizle kontrol edin ve her faturayı tarihine göre adlandırılmış ayrı bir PDF olarak kaydedin. Zaten faturası olan ödemeler işaretlenir.
 • İade edilen siparişler için iade faturaları.
 • Muhasebeye hazır: PDF, CSV ve ISDOC (Çek ve Slovak e-fatura standardı).
 
 NASIL ÇALIŞIR
 1. AliExpress’te Siparişlerim sayfasını açın. Uzantı bu sayfaya küçük bir panel ekler.
-2. Banka ekstrenizdeki tutarı girin, siparişleri işaretleyin ya da bütün bir ayı yükleyin.
+2. Banka ekstrenizdeki tutarı girin, siparişleri işaretleyin ya da bütün bir ayı, çeyreği veya yılı yükleyin.
 3. Firmanızı seçin ve faturayı PDF olarak kaydedin.
 
 DAHA FAZLASI
@@ -487,19 +487,19 @@ Bu uzantının AliExpress veya Alibaba ile bir bağlantısı yoktur. Faturayı k
 **Description:**
 
 ```
-Потрібні рахунки за покупки на AliExpress? Отримайте один рахунок на кожен банківський платіж, і його сума до копійки збігатиметься з банківською випискою - за один платіж або одразу за цілий місяць.
+Потрібні рахунки за покупки на AliExpress? Отримайте один рахунок на кожен банківський платіж, і його сума до копійки збігатиметься з банківською випискою - за один платіж або одразу за цілий місяць, квартал чи рік.
 
 ЩО ВИ ОТРИМУЄТЕ
 • Один рахунок на один платіж: усі замовлення, оплачені за один раз, в одному рахунку з товарами, доставкою, знижками, зборами та підсумком ПДВ.
 • Жодних пошуків: введіть суму з банківської виписки, і розширення знайде замовлення, з яких вона складається.
 • Точно до копійки: кожна сума береться з офіційного чека замовлення на AliExpress.
-• Цілий місяць за кілька кліків: завантажте замовлення за місяць, звірте їх із банківською випискою та збережіть кожен рахунок в окремий PDF із датою в назві. Платежі, для яких рахунок уже створено, позначено.
+• Цілий місяць, квартал чи рік за кілька кліків: завантажте замовлення за вибраний період, звірте їх із банківською випискою та збережіть кожен рахунок в окремий PDF із датою в назві. Платежі, для яких рахунок уже створено, позначено.
 • Кредит-ноти для замовлень із поверненням коштів.
 • Готово для бухгалтерії: PDF, CSV та ISDOC (чеський і словацький стандарт електронних рахунків).
 
 ЯК ЦЕ ПРАЦЮЄ
 1. Відкрийте «Мої замовлення» на AliExpress. Розширення додасть туди невелику панель.
-2. Введіть суму з банківської виписки, позначте замовлення або завантажте цілий місяць.
+2. Введіть суму з банківської виписки, позначте замовлення або завантажте цілий місяць, квартал чи рік.
 3. Виберіть свою компанію та збережіть рахунок як PDF.
 
 ІНШІ МОЖЛИВОСТІ
@@ -520,19 +520,19 @@ Bu uzantının AliExpress veya Alibaba ile bir bağlantısı yoktur. Faturayı k
 **Description:**
 
 ```
-AliExpressで購入した商品の請求書が必要ですか？銀行の支払い1件ごとに、合計が銀行明細と端数まで一致する請求書を作成できます。1件の支払いだけでも、1か月分をまとめてでも可能です。
+AliExpressで購入した商品の請求書が必要ですか？銀行の支払い1件ごとに、合計が銀行明細と端数まで一致する請求書を作成できます。1件の支払いだけでも、1か月分・四半期分・1年分をまとめてでも可能です。
 
 【主な特長】
 • 1回の支払いに1つの請求書：1回の決済で支払ったすべての注文を1つの請求書にまとめ、商品、送料、割引、手数料、付加価値税の内訳を記載します。
 • 探す手間なし：銀行明細の金額を入力するだけで、その金額に該当する注文を拡張機能が見つけます。
 • 端数まで正確：すべての金額は、各注文のAliExpress公式の領収書から取得します。
-• 1か月分も数クリックで：1か月分の注文を読み込んで銀行明細と照合し、請求書を1件ずつ、日付をファイル名にしたPDFとして保存できます。請求書を作成済みの支払いには印が付きます。
+• 1か月分・四半期分・1年分も数クリックで：選んだ期間の注文を読み込んで銀行明細と照合し、請求書を1件ずつ、日付をファイル名にしたPDFとして保存できます。請求書を作成済みの支払いには印が付きます。
 • 返金された注文にはクレジットノートを作成できます。
 • 経理にそのまま使える：PDF、CSV、ISDOC（チェコとスロバキアの電子請求書の標準規格）。
 
 【使い方】
 1. AliExpressで「私の注文」を開きます。拡張機能がそこに小さなパネルを追加します。
-2. 銀行明細の金額を入力するか、注文にチェックを入れるか、1か月分を読み込みます。
+2. 銀行明細の金額を入力するか、注文にチェックを入れるか、1か月分・四半期分・1年分のいずれかを読み込みます。
 3. 自社を選び、請求書をPDFとして保存します。
 
 【その他の機能】
@@ -553,19 +553,19 @@ AliExpressで購入した商品の請求書が必要ですか？銀行の支払�
 **Description:**
 
 ```
-AliExpress에서 구매한 상품의 인보이스가 필요하신가요? 은행 결제 한 건마다 합계가 은행 거래 내역과 끝자리까지 일치하는 인보이스를 만들 수 있으며, 결제 한 건은 물론 한 달 치도 한 번에 처리할 수 있습니다.
+AliExpress에서 구매한 상품의 인보이스가 필요하신가요? 은행 결제 한 건마다 합계가 은행 거래 내역과 끝자리까지 일치하는 인보이스를 만들 수 있으며, 결제 한 건은 물론 한 달, 한 분기, 한 해 치도 한 번에 처리할 수 있습니다.
 
 [주요 특징]
 • 결제 한 건에 인보이스 하나: 한 번에 결제한 모든 주문을 하나의 인보이스에 담고, 상품, 배송비, 할인, 수수료, 부가세 요약까지 표시합니다.
 • 직접 찾을 필요 없음: 은행 거래 내역의 금액을 입력하면 그 금액에 해당하는 주문을 확장 프로그램이 찾아 줍니다.
 • 끝자리까지 정확: 모든 금액은 각 주문의 AliExpress 공식 영수증에서 가져옵니다.
-• 클릭 몇 번으로 한 달 치 처리: 한 달 동안의 주문을 불러와 은행 거래 내역과 대조하고, 각 인보이스를 날짜를 파일 이름으로 한 개별 PDF로 저장합니다. 이미 인보이스가 있는 결제는 별도로 표시됩니다.
+• 클릭 몇 번으로 한 달, 한 분기, 한 해 치 처리: 선택한 기간의 주문을 불러와 은행 거래 내역과 대조하고, 각 인보이스를 날짜를 파일 이름으로 한 개별 PDF로 저장합니다. 이미 인보이스가 있는 결제는 별도로 표시됩니다.
 • 환불된 주문의 크레딧 노트 생성.
 • 회계 처리에 바로 사용 가능: PDF, CSV, ISDOC(체코 및 슬로바키아 전자 인보이스 표준).
 
 [사용 방법]
 1. AliExpress에서 “내 주문”을 엽니다. 확장 프로그램이 그곳에 작은 패널을 추가합니다.
-2. 은행 거래 내역의 금액을 입력하거나, 주문을 선택하거나, 한 달 치를 불러옵니다.
+2. 은행 거래 내역의 금액을 입력하거나, 주문을 선택하거나, 한 달, 한 분기 또는 한 해 치를 불러옵니다.
 3. 회사를 선택하고 인보이스를 PDF로 저장합니다.
 
 [추가 기능]
